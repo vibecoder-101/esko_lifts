@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express, { type Request, type Response, type NextFunction } from 'express';
@@ -18,8 +19,11 @@ const PORT = Number(process.env.PORT || 4000);
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 
-// Real persistent upload folder on disk
-const uploadsDir = path.resolve(__dirname, 'uploads');
+// Real persistent upload folder on disk (falls back to /tmp on read-only serverless runtimes like Vercel)
+const isServerless = Boolean(process.env.VERCEL);
+const uploadsDir = isServerless
+  ? path.join(os.tmpdir(), 'esko-uploads')
+  : path.resolve(__dirname, 'uploads');
 fs.mkdirSync(uploadsDir, { recursive: true });
 app.use('/uploads', express.static(uploadsDir));
 
@@ -627,14 +631,27 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: err.message || 'Internal server error' });
 });
 
-// Start Server after ensuring schema exists
-initDatabase()
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`[API] ESKO LIFTS PostgreSQL API running at http://localhost:${PORT}`);
+// Export Express app for Vercel Serverless Functions
+export default app;
+
+// Start standalone HTTP server only when executed directly (local dev / VPS)
+const isDirectRun = Boolean(
+  process.argv[1] &&
+    (process.argv[1].endsWith('server/index.ts') ||
+      process.argv[1].endsWith('server\\index.ts') ||
+      process.argv[1].endsWith('server/index.js') ||
+      process.argv[1].endsWith('server\\index.js'))
+);
+
+if (isDirectRun && !isServerless) {
+  initDatabase()
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`[API] ESKO LIFTS PostgreSQL API running at http://localhost:${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error('[API] Failed to start:', err);
+      process.exit(1);
     });
-  })
-  .catch((err) => {
-    console.error('[API] Failed to start:', err);
-    process.exit(1);
-  });
+}
