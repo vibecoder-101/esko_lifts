@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { ensureDatabaseExists, pool } from './db.ts';
+import { enableRLS } from './enableRls.ts';
 import {
   BRAND_INFO,
   DRIVE_SYSTEMS,
@@ -462,6 +463,7 @@ export async function initDatabase() {
 
     await client.query('COMMIT');
     console.log('[DB] PostgreSQL schema initialized & seeded cleanly.');
+    await enableRLS();
   } catch (err) {
     await client.query('ROLLBACK');
     console.error('[DB] Initialization failed:', err);
