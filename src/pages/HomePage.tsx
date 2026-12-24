@@ -26,12 +26,18 @@ import {
   ClientReviewsSection,
   VideoShowcaseSection,
 } from '../components/ReviewsAndVideosSections';
+import LiftRideSection from '../components/LiftRideSection';
 import { useEskoStore } from '../context/EskoStoreContext';
+import { useIntroRevealed } from '../context/IntroContext';
+import { useMediaQuery } from '../lib/useMediaQuery';
 import {
   ARCH_EASE,
   CurtainImage,
+  DoorReveal,
+  Eyebrow,
   ParallaxFrame,
   Reveal,
+  RollingNumber,
   TextLineReveal,
 } from '../components/MotionPrimitives';
 
@@ -62,6 +68,10 @@ const HERO_SCENES = [
   },
 ];
 
+/** The pinned lift ride needs room; everyone else gets the card grid. */
+const LIFT_RIDE_QUERY =
+  '(min-width: 1024px) and (min-height: 660px) and (prefers-reduced-motion: no-preference)';
+
 export default function HomePage({ onOpenEnquiry }: HomePageProps) {
   const { videos, settings, lifts, doors, drives, offices } = useEskoStore();
   const stats = settings?.stats || [];
@@ -70,6 +80,8 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
   const [sceneIdx, setSceneIdx] = useState(0);
   const [videoAvailable, setVideoAvailable] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
+  const revealed = useIntroRevealed();
+  const canRide = useMediaQuery(LIFT_RIDE_QUERY);
 
   // If admin published a direct hero MP4/WebM video in Admin Panel -> Videos, use it!
   const customHeroVideo = videos.find(
@@ -106,6 +118,9 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
         {/* Background Video Slot / Seamless Ken Burns Reel */}
         <motion.div
           style={{ y: heroBgY }}
+          initial={{ scale: 1.14 }}
+          animate={{ scale: revealed ? 1 : 1.14 }}
+          transition={{ duration: 2.2, ease: ARCH_EASE }}
           className="absolute inset-0 w-full h-full will-change-transform"
         >
           {/* Optional custom MP4 video: place your video at public/videos/hero-elevator.mp4 */}
@@ -160,8 +175,8 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
             {/* Clean architectural eyebrow rule (no generic SaaS pill) */}
             <motion.div
               initial={{ opacity: 0, x: -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7, ease: ARCH_EASE }}
+              animate={revealed ? { opacity: 1, x: 0 } : { opacity: 0, x: -16 }}
+              transition={{ duration: 0.8, ease: ARCH_EASE }}
               className="flex items-center gap-4 mb-7"
             >
               <span className="w-10 h-px bg-[#00B4FF]" />
@@ -172,11 +187,11 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
 
             {/* Editorial Display Headline */}
             <h1 className="text-4xl sm:text-6xl lg:text-[74px] font-semibold text-white leading-[1.03] tracking-[-0.03em]">
-              <div className="overflow-hidden">
+              <div className="overflow-hidden pb-[0.18em] -mb-[0.18em]">
                 <motion.span
-                  initial={{ y: '105%' }}
-                  animate={{ y: '0%' }}
-                  transition={{ duration: 0.85, delay: 0.08, ease: ARCH_EASE }}
+                  initial={{ y: '122%' }}
+                  animate={{ y: revealed ? '0%' : '122%' }}
+                  transition={{ duration: 1.05, delay: 0.08, ease: ARCH_EASE }}
                   className="block"
                 >
                   {settings?.heroHeadlineLead || 'Practical and'}{' '}
@@ -185,11 +200,11 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
                   </em>
                 </motion.span>
               </div>
-              <div className="overflow-hidden">
+              <div className="overflow-hidden pb-[0.18em] -mb-[0.18em]">
                 <motion.span
-                  initial={{ y: '105%' }}
-                  animate={{ y: '0%' }}
-                  transition={{ duration: 0.85, delay: 0.18, ease: ARCH_EASE }}
+                  initial={{ y: '122%' }}
+                  animate={{ y: revealed ? '0%' : '122%' }}
+                  transition={{ duration: 1.05, delay: 0.2, ease: ARCH_EASE }}
                   className="block font-light text-white/95"
                 >
                   {settings?.heroHeadlineBottom || 'Lifts for Modern Spaces'}
@@ -199,7 +214,7 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
 
             <motion.p
               initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
+              animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
               transition={{ duration: 0.8, delay: 0.34, ease: ARCH_EASE }}
               className="mt-7 text-base sm:text-lg text-slate-200/85 leading-relaxed max-w-xl font-normal"
             >
@@ -209,7 +224,7 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
             {/* Sharp Refined CTAs */}
             <motion.div
               initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
+              animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
               transition={{ duration: 0.8, delay: 0.46, ease: ARCH_EASE }}
               className="mt-10 flex flex-wrap items-center gap-4"
             >
@@ -237,14 +252,14 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
         <div className="relative z-10 border-t border-white/12 bg-[#061224]/70 backdrop-blur-md">
           <div className="w-full px-5 sm:px-8 lg:px-14 xl:px-20 py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-x-10 gap-y-4 flex-1">
-              {stats.map((stat) => {
+              {stats.map((stat, i) => {
                 const Icon = STAT_ICON_MAP[stat.icon] ?? Award;
                 return (
                   <div key={stat.label} className="flex items-center gap-3.5">
                     <Icon className="w-4 h-4 text-[#00B4FF] shrink-0" strokeWidth={1.75} />
                     <div>
                       <p className="text-xl sm:text-2xl font-semibold text-white leading-none tracking-tight">
-                        {stat.value}
+                        <RollingNumber value={stat.value} delay={0.3 + i * 0.1} />
                       </p>
                       <p className="text-[11px] uppercase tracking-[0.12em] text-slate-300/80 mt-1">
                         {stat.label}
@@ -294,14 +309,7 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
           </div>
 
           <div className="lg:col-span-6 space-y-6">
-            <Reveal>
-              <div className="flex items-center gap-3 mb-4">
-                <span className="w-8 h-px bg-[#1E5EFF]" />
-                <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#1E5EFF]">
-                  About ESKO Lifts
-                </span>
-              </div>
-            </Reveal>
+            <Eyebrow className="mb-4">About ESKO Lifts</Eyebrow>
 
             <h2 className="text-3xl sm:text-5xl font-semibold text-[#0B1F3B] leading-[1.08]">
               <TextLineReveal>Engineering Vertical</TextLineReveal>
@@ -356,117 +364,107 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
         </div>
       </section>
 
-      {/* 3. OUR RANGE OF LIFTS — Clean Editorial Showcase */}
-      <section className="py-24 lg:py-28 bg-[#F3F5F8]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14 pb-6 border-b border-slate-200/90">
-            <div>
-              <Reveal>
-                <div className="flex items-center gap-3 mb-3">
-                  <span className="w-8 h-px bg-[#1E5EFF]" />
-                  <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#1E5EFF]">
-                    Vertical Mobility Portfolio
-                  </span>
-                </div>
+      {/* 3. OUR RANGE OF LIFTS — pinned floor-by-floor ride, or cards on small screens */}
+      {canRide && lifts.length > 1 ? (
+        <LiftRideSection lifts={lifts} />
+      ) : (
+        <section className="py-24 lg:py-28 bg-[#F3F5F8]">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14 pb-6 border-b border-slate-200/90">
+              <div>
+                <Eyebrow className="mb-3">Vertical Mobility Portfolio</Eyebrow>
+                <h2 className="text-3xl sm:text-5xl font-semibold text-[#0B1F3B]">
+                  <TextLineReveal>
+                    Our Range of{' '}
+                    <em className="font-editorial font-normal italic text-[#1E5EFF] text-[1.1em]">
+                      Lifts
+                    </em>
+                  </TextLineReveal>
+                </h2>
+              </div>
+              <Reveal delay={0.1}>
+                <Link
+                  to="/lifts"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B1F3B] hover:text-[#1E5EFF] group"
+                >
+                  <span>View All 7 Categories</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </Link>
               </Reveal>
-              <h2 className="text-3xl sm:text-5xl font-semibold text-[#0B1F3B]">
-                <TextLineReveal>
-                  Our Range of{' '}
-                  <em className="font-editorial font-normal italic text-[#1E5EFF] text-[1.1em]">
-                    Lifts
-                  </em>
-                </TextLineReveal>
-              </h2>
             </div>
-            <Reveal delay={0.1}>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {featuredLifts.map((lift, i) => (
+                <Reveal key={lift.id} delay={i * 0.06}>
+                  <Link
+                    to={`/lifts/${lift.slug}`}
+                    className="group relative block h-72 rounded-2xl overflow-hidden shadow-[0_14px_34px_-16px_rgba(11,31,59,0.22)] hover:shadow-[0_26px_48px_-14px_rgba(11,31,59,0.34)] transition-all duration-500"
+                  >
+                    <img
+                      src={lift.heroImage}
+                      alt={lift.name}
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#061224]/95 via-[#0B1F3B]/50 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-6 flex items-end justify-between gap-4">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#00B4FF] mb-1">
+                          0{i + 1} · {lift.speedRange}
+                        </p>
+                        <h3 className="text-xl font-semibold text-white group-hover:text-[#E2F1FF] transition-colors">
+                          {lift.shortName}
+                        </h3>
+                        <p className="text-xs text-slate-200/90 mt-1">{lift.cardDescription}</p>
+                      </div>
+                      <span className="w-9 h-9 rounded-full border border-white/35 bg-white/10 group-hover:bg-[#1E5EFF] group-hover:border-[#1E5EFF] flex items-center justify-center text-white shrink-0 transition-all duration-300">
+                        <ArrowUpRight className="w-4 h-4" />
+                      </span>
+                    </div>
+                  </Link>
+                </Reveal>
+              ))}
+            </div>
+
+            {/* 7th Category: Hydraulic Lifts Feature Strip */}
+            <Reveal delay={0.12}>
               <Link
-                to="/lifts"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B1F3B] hover:text-[#1E5EFF] group"
+                to="/lifts/hydraulic-lifts"
+                className="mt-8 group flex flex-col md:flex-row items-center gap-7 p-6 sm:p-8 rounded-2xl bg-white border border-slate-200/90 hover:border-[#1E5EFF]/40 shadow-[0_12px_32px_-16px_rgba(11,31,59,0.1)] transition-all duration-300"
               >
-                <span>View All 7 Categories</span>
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                <div className="w-full md:w-64 h-40 rounded-xl overflow-hidden shrink-0">
+                  <img
+                    src="/images/lift-hydraulic.jpg"
+                    alt="Hydraulic Lifts"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                </div>
+                <div className="flex-1 text-center md:text-left">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#1E5EFF] mb-2">
+                    07 · Low-Rise Specialist
+                  </p>
+                  <h3 className="text-2xl font-semibold text-[#0B1F3B] group-hover:text-[#1E5EFF] transition-colors">
+                    Hydraulic Lifts — No Overhead Machine Room
+                  </h3>
+                  <p className="text-sm text-slate-600 mt-2 max-w-2xl leading-relaxed">
+                    Ideal for villas, showrooms, and heritage retrofits up to G+4. Zero lifting motor power on gravity-assisted descent with integrated rupture safety valves.
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#0B1F3B] group-hover:bg-[#1E5EFF] text-white text-sm font-semibold shrink-0 transition-colors">
+                  <span>Explore</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </span>
               </Link>
             </Reveal>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredLifts.map((lift, i) => (
-              <Reveal key={lift.id} delay={i * 0.06}>
-                <Link
-                  to={`/lifts/${lift.slug}`}
-                  className="group relative block h-72 rounded-2xl overflow-hidden shadow-[0_14px_34px_-16px_rgba(11,31,59,0.22)] hover:shadow-[0_26px_48px_-14px_rgba(11,31,59,0.34)] transition-all duration-500"
-                >
-                  <img
-                    src={lift.heroImage}
-                    alt={lift.name}
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#061224]/95 via-[#0B1F3B]/50 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-6 flex items-end justify-between gap-4">
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#00B4FF] mb-1">
-                        0{i + 1} · {lift.speedRange}
-                      </p>
-                      <h3 className="text-xl font-semibold text-white group-hover:text-[#E2F1FF] transition-colors">
-                        {lift.shortName}
-                      </h3>
-                      <p className="text-xs text-slate-200/90 mt-1">{lift.cardDescription}</p>
-                    </div>
-                    <span className="w-9 h-9 rounded-full border border-white/35 bg-white/10 group-hover:bg-[#1E5EFF] group-hover:border-[#1E5EFF] flex items-center justify-center text-white shrink-0 transition-all duration-300">
-                      <ArrowUpRight className="w-4 h-4" />
-                    </span>
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-
-          {/* 7th Category: Hydraulic Lifts Feature Strip */}
-          <Reveal delay={0.12}>
-            <Link
-              to="/lifts/hydraulic-lifts"
-              className="mt-8 group flex flex-col md:flex-row items-center gap-7 p-6 sm:p-8 rounded-2xl bg-white border border-slate-200/90 hover:border-[#1E5EFF]/40 shadow-[0_12px_32px_-16px_rgba(11,31,59,0.1)] transition-all duration-300"
-            >
-              <div className="w-full md:w-64 h-40 rounded-xl overflow-hidden shrink-0">
-                <img
-                  src="/images/lift-hydraulic.jpg"
-                  alt="Hydraulic Lifts"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-              </div>
-              <div className="flex-1 text-center md:text-left">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#1E5EFF] mb-2">
-                  07 · Low-Rise Specialist
-                </p>
-                <h3 className="text-2xl font-semibold text-[#0B1F3B] group-hover:text-[#1E5EFF] transition-colors">
-                  Hydraulic Lifts — No Overhead Machine Room
-                </h3>
-                <p className="text-sm text-slate-600 mt-2 max-w-2xl leading-relaxed">
-                  Ideal for villas, showrooms, and heritage retrofits up to G+4. Zero lifting motor power on gravity-assisted descent with integrated rupture safety valves.
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#0B1F3B] group-hover:bg-[#1E5EFF] text-white text-sm font-semibold shrink-0 transition-colors">
-                <span>Explore</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </span>
-            </Link>
-          </Reveal>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 4. LIFT DOORS & CABIN SOLUTIONS — Deep Navy Gallery */}
       <section className="relative bg-[#0B1F3B] overflow-hidden py-24 lg:py-28">
         <div className="absolute inset-0 blueprint-grid opacity-15 pointer-events-none" />
         <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-5 space-y-6">
-            <Reveal>
-              <div className="flex items-center gap-3">
-                <span className="w-8 h-px bg-[#00B4FF]" />
-                <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#00B4FF]">
-                  06 Catalogue Door Options
-                </span>
-              </div>
-            </Reveal>
+            <Eyebrow tone="dark">06 Catalogue Door Options</Eyebrow>
             <h2 className="text-3xl sm:text-5xl font-semibold text-white leading-[1.08]">
               <TextLineReveal>Lift Doors &amp;</TextLineReveal>
               <TextLineReveal delay={0.08}>
@@ -502,22 +500,23 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
 
           <div className="lg:col-span-7 grid grid-cols-3 gap-3 sm:gap-4">
             {doors.slice(0, 6).map((door, idx) => (
-              <Reveal key={door.id} delay={idx * 0.05}>
-                <Link
-                  to="/doors"
-                  className="group relative block rounded-xl overflow-hidden bg-slate-900 border border-white/10 aspect-[3/4]"
+              <Link
+                key={door.id}
+                to="/doors"
+                className="group block rounded-xl overflow-hidden border border-white/10"
+              >
+                <DoorReveal
+                  src={door.image}
+                  alt={door.name}
+                  delay={(idx % 3) * 0.12}
+                  className="aspect-[3/4] bg-slate-900"
                 >
-                  <img
-                    src={door.image}
-                    alt={door.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#061224]/92 via-transparent to-transparent" />
                   <p className="absolute inset-x-2 bottom-3 text-[11px] sm:text-xs font-medium text-white text-center leading-tight">
                     {door.name}
                   </p>
-                </Link>
-              </Reveal>
+                </DoorReveal>
+              </Link>
             ))}
           </div>
         </div>
@@ -528,14 +527,7 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14 pb-6 border-b border-slate-200/90">
             <div>
-              <Reveal>
-                <div className="flex items-center gap-3 mb-3">
-                  <span className="w-8 h-px bg-[#1E5EFF]" />
-                  <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#1E5EFF]">
-                    Proven Drive Engineering
-                  </span>
-                </div>
-              </Reveal>
+              <Eyebrow className="mb-3">Proven Drive Engineering</Eyebrow>
               <h2 className="text-3xl sm:text-5xl font-semibold text-[#0B1F3B]">
                 <TextLineReveal>
                   Technology &amp;{' '}

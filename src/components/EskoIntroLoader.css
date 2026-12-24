@@ -1,0 +1,162 @@
+/*
+ * Intro timeline (ms):
+ *      0  guide rail draws up the shaft
+ *    120  the logo's "I" rides up the rail like a lift car
+ *    880  letters rise into place, spreading outward from the "I"
+ *    960  green / red arrows pass each other like car and counterweight
+ *   1420  tagline rises
+ *   1750  light shows through the door gap
+ *   2250  doors part (EskoIntroLoader.tsx adds .is-opening)
+ */
+.esko-intro {
+  --logo-w: min(84vw, 660px);
+  --arrive: cubic-bezier(0.16, 1, 0.3, 1);
+  --travel-ease: cubic-bezier(0.5, 0, 0.1, 1);
+  --door-ease: cubic-bezier(0.72, 0, 0.16, 1);
+  --door-time: 1150ms;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+.esko-intro.is-opening {
+  pointer-events: none;
+}
+
+.esko-intro__scrim {
+  position: absolute;
+  inset: 0;
+  background: #061224;
+}
+.is-opening .esko-intro__scrim {
+  animation: intro-fade-out var(--door-time) ease-out both;
+}
+
+.esko-intro__door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+  background: #fff;
+  will-change: transform;
+}
+/* 1px overlap: on odd viewport widths two exact halves leave a hairline gap */
+.esko-intro__door--left {
+  left: 0;
+  width: calc(50% + 1px);
+}
+.esko-intro__door--right {
+  right: 0;
+}
+.is-opening .esko-intro__door--left {
+  animation: intro-door-left var(--door-time) var(--door-ease) both;
+}
+.is-opening .esko-intro__door--right {
+  animation: intro-door-right var(--door-time) var(--door-ease) both;
+}
+
+/* Both doors draw the same lockup, aligned so --seam sits on the door gap. */
+.esko-intro__logo {
+  position: absolute;
+  top: 50%;
+  width: var(--logo-w);
+  height: auto;
+  overflow: visible;
+  transform: translate(calc(var(--seam) * -100%), -50%);
+}
+.esko-intro__door--left .esko-intro__logo {
+  left: calc(100% - 1px);
+}
+.esko-intro__door--right .esko-intro__logo {
+  left: 0;
+}
+
+.esko-intro__rail {
+  stroke: #c3ccd8;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  animation:
+    intro-rail-draw 620ms var(--arrive) both,
+    intro-rail-clear 560ms cubic-bezier(0.7, 0, 0.84, 0) 860ms forwards;
+}
+.esko-intro__car {
+  animation: intro-car 1060ms var(--travel-ease) 120ms both;
+}
+.esko-intro__rise {
+  animation: intro-rise 760ms var(--arrive) var(--d, 0ms) both;
+}
+.esko-intro__rise--slow {
+  animation-duration: 980ms;
+}
+
+/* Light through the door gap: grows in from the top and bottom edges and stops
+   short of the lockup so nothing is struck through. */
+.esko-intro__gap {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: calc(50% - var(--logo-w) * 0.215 - 28px);
+  background: #b9c4d2;
+  animation: intro-gap 520ms var(--arrive) 1750ms both;
+}
+.esko-intro__gap--top {
+  top: 0;
+  transform-origin: top;
+}
+.esko-intro__gap--bottom {
+  bottom: 0;
+  transform-origin: bottom;
+}
+
+@keyframes intro-rail-draw {
+  from { transform: scaleY(0); transform-origin: bottom; }
+  to { transform: scaleY(1); transform-origin: bottom; }
+}
+@keyframes intro-rail-clear {
+  from { transform: scaleY(1); transform-origin: top; }
+  to { transform: scaleY(0); transform-origin: top; }
+}
+@keyframes intro-car {
+  from { transform: translateY(var(--travel)); }
+  to { transform: translateY(0); }
+}
+@keyframes intro-rise {
+  from { transform: translateY(var(--from)); }
+  to { transform: translateY(0); }
+}
+@keyframes intro-gap {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes intro-door-left {
+  to { transform: translateX(-100%); }
+}
+@keyframes intro-door-right {
+  to { transform: translateX(100%); }
+}
+@keyframes intro-fade-out {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esko-intro__rail,
+  .esko-intro__gap {
+    display: none;
+  }
+  .esko-intro__car,
+  .esko-intro__rise {
+    animation: none;
+  }
+  .is-opening .esko-intro__scrim {
+    animation: none;
+    opacity: 0;
+  }
+  .is-opening .esko-intro__door--left,
+  .is-opening .esko-intro__door--right {
+    animation: intro-fade-out 300ms linear both;
+  }
+}

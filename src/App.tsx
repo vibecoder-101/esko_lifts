@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import EnquiryModal from './components/EnquiryModal';
 import ScrollToTop from './components/ScrollToTop';
 import EskoIntroLoader from './components/EskoIntroLoader';
 import { EskoStoreProvider } from './context/EskoStoreContext';
+import { IntroRevealedContext } from './context/IntroContext';
+import { scrollToY } from './lib/smoothScroll';
 import {
   ElevatorScrollIndicator,
   PageTransition,
@@ -29,6 +31,10 @@ function AppShell() {
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [defaultLift, setDefaultLift] = useState('Passenger Lifts');
   const [showIntro, setShowIntro] = useState(!isAdminRoute);
+  const [revealed, setRevealed] = useState(isAdminRoute);
+
+  const revealPage = useCallback(() => setRevealed(true), []);
+  const removeIntro = useCallback(() => setShowIntro(false), []);
 
   const openEnquiry = (liftType?: string) => {
     setDefaultLift(liftType || 'Passenger Lifts');
@@ -46,16 +52,19 @@ function AppShell() {
   }
 
   return (
-    <>
-      {showIntro && <EskoIntroLoader onComplete={() => setShowIntro(false)} />}
+    <IntroRevealedContext.Provider value={revealed}>
+      {showIntro && <EskoIntroLoader onReveal={revealPage} onComplete={removeIntro} />}
       <SmoothScrollProvider>
-        <ScrollToTop />
         <ElevatorScrollIndicator />
         <div className="flex flex-col min-h-screen bg-[#FAFBFD] text-[#0F172A]">
           <Navbar onOpenEnquiry={() => openEnquiry()} />
 
           <main className="flex-1">
-            <AnimatePresence mode="wait">
+            {/* Jump to the top between pages, once the old page has faded out */}
+            <AnimatePresence
+              mode="wait"
+              onExitComplete={() => scrollToY(0, { immediate: true })}
+            >
               <Routes location={location} key={location.pathname}>
                 <Route
                   path="/"
@@ -142,7 +151,7 @@ function AppShell() {
           />
         </div>
       </SmoothScrollProvider>
-    </>
+    </IntroRevealedContext.Provider>
   );
 }
 
@@ -150,7 +159,9 @@ export default function App() {
   return (
     <EskoStoreProvider>
       <BrowserRouter>
-        <AppShell />
+        <MotionConfig reducedMotion="user">
+          <AppShell />
+        </MotionConfig>
       </BrowserRouter>
     </EskoStoreProvider>
   );

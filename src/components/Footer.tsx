@@ -27,7 +27,7 @@ export default function Footer({ onOpenEnquiry }: FooterProps) {
             <p className="text-[#00B4FF] text-xs font-semibold uppercase tracking-[0.2em] mb-2">
               Ready to elevate your space?
             </p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-white">
               Request Custom Shaft Drawings or a Free Quote
             </h2>
             <p className="text-slate-300 mt-1.5 text-sm sm:text-base">
@@ -37,7 +37,7 @@ export default function Footer({ onOpenEnquiry }: FooterProps) {
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               onClick={onOpenEnquiry}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1E5EFF] hover:bg-[#1449D6] text-white text-sm font-semibold transition-all shadow-[0_8px_24px_-4px_rgba(30,94,255,0.45)] cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[#1E5EFF] hover:bg-[#1449D6] text-white text-sm font-semibold transition-all shadow-[0_8px_24px_-4px_rgba(30,94,255,0.45)] cursor-pointer"
             >
               <span>Get a Quote</span>
               <ArrowRight className="w-4 h-4" />
@@ -45,7 +45,7 @@ export default function Footer({ onOpenEnquiry }: FooterProps) {
             <a
               href={brochurePath}
               download="ESKO-Lifts-Catalogue.pdf"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/25 hover:border-white/50 hover:bg-white/5 text-white text-sm font-semibold transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-md border border-white/25 hover:border-white/50 hover:bg-white/5 text-white text-sm font-semibold transition-all"
             >
               <Download className="w-4 h-4" />
               <span>Catalogue PDF</span>

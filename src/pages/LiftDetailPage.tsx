@@ -10,6 +10,8 @@ import {
   Users,
   Waves,
 } from 'lucide-react';
+import { DoorReveal, Reveal } from '../components/MotionPrimitives';
+import { CABIN_FINISH_PHOTOS, EXTRA_GALLERY_PHOTOS } from '../data/sitePhotos';
 import { useEskoStore } from '../context/EskoStoreContext';
 
 interface LiftDetailPageProps {
@@ -41,6 +43,7 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
     );
   }
 
+  const gallery = [...new Set([...lift.gallery, ...(EXTRA_GALLERY_PHOTOS[lift.id] ?? [])])];
   const compatibleDoors = doors.filter((d) => lift.recommendedDoors.includes(d.id));
 
   return (
@@ -58,11 +61,11 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left Copy */}
-            <div className="lg:col-span-5 space-y-5">
+            <Reveal className="lg:col-span-5 space-y-5">
               <span className="inline-block px-3.5 py-1 rounded-full bg-[#1E5EFF]/10 text-[#1E5EFF] text-xs font-bold uppercase tracking-wider">
                 {lift.shortName}
               </span>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0B1F3B] leading-tight">
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#0B1F3B] leading-tight">
                 {lift.name.replace('Lifts', 'Elevator')}
               </h1>
               <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
@@ -72,7 +75,7 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
               <div className="flex flex-wrap gap-3 pt-2">
                 <button
                   onClick={() => onOpenEnquiry(lift.name)}
-                  className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#1E5EFF] hover:bg-[#1449D6] text-white text-sm font-semibold shadow-[0_8px_24px_-4px_rgba(30,94,255,0.45)] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 px-7 py-3 rounded-md bg-[#1E5EFF] hover:bg-[#1449D6] text-white text-sm font-semibold shadow-[0_8px_24px_-4px_rgba(30,94,255,0.45)] transition-all cursor-pointer"
                 >
                   <span>Get a Quote</span>
                   <ArrowRight className="w-4 h-4" />
@@ -80,17 +83,17 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
                 <a
                   href={settings?.brochurePath || '/brochure/ESKO-Lifts-Catalogue.pdf'}
                   download="ESKO-Lifts-Catalogue.pdf"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-slate-300 hover:border-[#0B1F3B] text-[#0B1F3B] text-sm font-semibold transition-all"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-md border border-slate-300 hover:border-[#0B1F3B] text-[#0B1F3B] text-sm font-semibold transition-all"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download Brochure</span>
                 </a>
               </div>
-            </div>
+            </Reveal>
 
             {/* Right Image Gallery with Vertical Thumbnails */}
-            <div className="lg:col-span-7 flex flex-col sm:flex-row gap-4">
-              <div className="flex-1 rounded-3xl overflow-hidden bg-slate-100 shadow-[0_20px_50px_-15px_rgba(11,31,59,0.18)] aspect-[4/3]">
+            <Reveal delay={0.12} className="lg:col-span-7 flex flex-col sm:flex-row gap-4">
+              <div className="flex-1 rounded-2xl overflow-hidden bg-slate-100 shadow-[0_20px_50px_-15px_rgba(11,31,59,0.18)] aspect-[4/3]">
                 <img
                   src={activeImage}
                   alt={lift.name}
@@ -98,7 +101,7 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
                 />
               </div>
               <div className="flex sm:flex-col gap-3 sm:w-24 overflow-x-auto sm:overflow-visible">
-                {lift.gallery.map((img, idx) => (
+                {gallery.map((img, idx) => (
                   <button
                     key={idx}
                     onClick={() => setActiveImage(img)}
@@ -112,7 +115,7 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
                   </button>
                 ))}
               </div>
-            </div>
+            </Reveal>
           </div>
 
           {/* 5-Item Quick Spec Strip — Exact Mockup Layout */}
@@ -165,7 +168,7 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
         {activeTab === 'Overview' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-7 space-y-6">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F3B]">Overview</h2>
+              <h2 className="text-2xl sm:text-3xl font-semibold text-[#0B1F3B]">Overview</h2>
               <p className="text-slate-600 text-base leading-relaxed">{lift.overview}</p>
               <div className="space-y-3 pt-2">
                 {lift.highlights.map((h) => (
@@ -192,7 +195,7 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
               </div>
             </div>
             <div className="lg:col-span-5">
-              <div className="rounded-3xl overflow-hidden shadow-lg border border-slate-200/70 bg-white">
+              <div className="rounded-2xl overflow-hidden shadow-lg border border-slate-200/70 bg-white">
                 <img
                   src={lift.heroImage}
                   alt={lift.name}
@@ -220,7 +223,7 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
         )}
 
         {activeTab === 'Specifications' && (
-          <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden max-w-4xl">
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden max-w-4xl">
             <div className="px-6 py-5 bg-[#0B1F3B] text-white">
               <h2 className="text-xl font-bold">{lift.name} — Key Specifications</h2>
               <p className="text-xs text-slate-300 mt-1">
@@ -245,7 +248,7 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-extrabold text-[#0B1F3B]">
+                <h2 className="text-2xl font-semibold text-[#0B1F3B]">
                   Standard Lift Well Dimensions (mm)
                 </h2>
                 <p className="text-sm text-slate-600 mt-1">
@@ -294,18 +297,21 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
 
         {activeTab === 'Door Options' && (
           <div className="space-y-6">
-            <h2 className="text-2xl font-extrabold text-[#0B1F3B]">
+            <h2 className="text-2xl font-semibold text-[#0B1F3B]">
               Recommended Door Options for {lift.name}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {compatibleDoors.map((door) => (
+              {compatibleDoors.map((door, idx) => (
                 <div
                   key={door.id}
                   className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-all"
                 >
-                  <div className="aspect-[3/4] overflow-hidden bg-slate-100">
-                    <img src={door.image} alt={door.name} className="w-full h-full object-cover" />
-                  </div>
+                  <DoorReveal
+                    src={door.image}
+                    alt={door.name}
+                    delay={idx * 0.1}
+                    className="aspect-[3/4] bg-slate-100"
+                  />
                   <div className="p-4">
                     <span className="text-[11px] font-bold uppercase text-[#1E5EFF]">
                       {door.category}
@@ -321,27 +327,37 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
 
         {activeTab === 'Cabin Designs' && (
           <div className="space-y-6">
-            <h2 className="text-2xl font-extrabold text-[#0B1F3B]">
+            <h2 className="text-2xl font-semibold text-[#0B1F3B]">
               Customizable Cabin Finishes &amp; Interiors
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {lift.cabinFinishes.map((cabin) => (
-                <div
-                  key={cabin.name}
-                  className="bg-white rounded-3xl border border-slate-200 p-6 flex items-start gap-5 shadow-sm"
-                >
-                  <div
-                    className="w-16 h-16 rounded-2xl shrink-0 shadow-inner border border-black/10"
-                    style={{ backgroundColor: cabin.swatch }}
-                  />
-                  <div className="space-y-1.5">
-                    <h3 className="text-lg font-bold text-[#0B1F3B]">{cabin.name}</h3>
-                    <p className="text-xs text-slate-600"><strong>Walls:</strong> {cabin.finish}</p>
-                    <p className="text-xs text-slate-600"><strong>Ceiling:</strong> {cabin.ceiling}</p>
-                    <p className="text-xs text-slate-600"><strong>Floor:</strong> {cabin.floor}</p>
-                  </div>
-                </div>
-              ))}
+              {lift.cabinFinishes.map((cabin, idx) => {
+                const photo = CABIN_FINISH_PHOTOS[cabin.name];
+                return (
+                  <Reveal key={cabin.name} delay={(idx % 2) * 0.08} className="h-full">
+                    <div className="h-full bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex items-center gap-5 sm:gap-7 shadow-sm">
+                      {photo ? (
+                        <img
+                          src={photo}
+                          alt={`${cabin.name} lift cabin`}
+                          className="w-28 h-44 sm:w-36 sm:h-56 shrink-0 object-contain"
+                        />
+                      ) : (
+                        <div
+                          className="w-28 h-44 sm:w-36 sm:h-56 rounded-xl shrink-0 shadow-inner border border-black/10"
+                          style={{ backgroundColor: cabin.swatch }}
+                        />
+                      )}
+                      <div className="space-y-2">
+                        <h3 className="text-lg sm:text-xl font-semibold text-[#0B1F3B]">{cabin.name}</h3>
+                        <p className="text-xs sm:text-sm text-slate-600"><strong>Walls:</strong> {cabin.finish}</p>
+                        <p className="text-xs sm:text-sm text-slate-600"><strong>Ceiling:</strong> {cabin.ceiling}</p>
+                        <p className="text-xs sm:text-sm text-slate-600"><strong>Floor:</strong> {cabin.floor}</p>
+                      </div>
+                    </div>
+                  </Reveal>
+                );
+              })}
             </div>
           </div>
         )}

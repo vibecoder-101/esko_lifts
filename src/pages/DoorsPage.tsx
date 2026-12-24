@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Shield } from 'lucide-react';
+import PageHero from '../components/PageHero';
+import { DoorReveal } from '../components/MotionPrimitives';
 import { useEskoStore } from '../context/EskoStoreContext';
 
 interface DoorsPageProps {
@@ -16,20 +17,12 @@ export default function DoorsPage({ onOpenEnquiry }: DoorsPageProps) {
 
   return (
     <div className="bg-[#FAFBFD] min-h-screen">
-      {/* Dark Banner */}
-      <section className="relative bg-[#0B1F3B] pt-32 pb-16 overflow-hidden">
-        <div className="absolute inset-0 blueprint-grid opacity-20" />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-xs text-slate-300 mb-3">
-            <Link to="/" className="hover:text-white">Home</Link> <span className="mx-1.5">/</span>{' '}
-            <span className="text-[#00B4FF]">Lift Doors</span>
-          </p>
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-white">Lift Doors</h1>
-          <p className="text-slate-200 mt-3 max-w-2xl text-base sm:text-lg">
-            Six engineered landing door systems featured in our official catalogue — balancing rugged safety, clear visibility, and modern architectural finishes.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        crumb="Lift Doors"
+        lead="Lift"
+        accent="Doors"
+        description="Six engineered landing door systems featured in our official catalogue — balancing rugged safety, clear visibility, and modern architectural finishes."
+      />
 
       {/* Filter & Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
@@ -50,21 +43,21 @@ export default function DoorsPage({ onOpenEnquiry }: DoorsPageProps) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filtered.map((door) => (
+          {filtered.map((door, idx) => (
             <div
               key={door.id}
-              className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-[0_10px_30px_-12px_rgba(11,31,59,0.08)] hover:shadow-[0_20px_40px_-14px_rgba(11,31,59,0.16)] transition-all flex flex-col"
+              className="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-[0_10px_30px_-12px_rgba(11,31,59,0.08)] hover:shadow-[0_20px_40px_-14px_rgba(11,31,59,0.16)] transition-all flex flex-col"
             >
-              <div className="relative h-80 bg-slate-100 overflow-hidden">
-                <img
-                  src={door.image}
-                  alt={door.name}
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                />
+              <DoorReveal
+                src={door.image}
+                alt={door.name}
+                delay={(idx % 3) * 0.12}
+                className="h-80 bg-slate-100"
+              >
                 <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#0B1F3B]/85 backdrop-blur-sm text-[#00B4FF] text-xs font-semibold">
                   {door.category}
                 </span>
-              </div>
+              </DoorReveal>
 
               <div className="p-6 flex flex-col flex-1 space-y-4">
                 <div>

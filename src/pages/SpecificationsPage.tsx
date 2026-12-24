@@ -32,7 +32,7 @@ export default function SpecificationsPage({ onOpenEnquiry }: SpecificationsPage
               <Link to="/" className="hover:text-[#1E5EFF]">Home</Link> <span className="mx-1.5">/</span>{' '}
               <span className="text-[#0B1F3B] font-semibold">Specifications</span>
             </p>
-            <h1 className="text-3xl sm:text-5xl font-extrabold text-[#0B1F3B]">
+            <h1 className="text-3xl sm:text-5xl font-semibold text-[#0B1F3B]">
               Technical Specifications
             </h1>
             <p className="text-slate-600 mt-3 max-w-2xl text-base">
@@ -42,7 +42,7 @@ export default function SpecificationsPage({ onOpenEnquiry }: SpecificationsPage
           <a
             href={settings?.brochurePath || '/brochure/ESKO-Lifts-Catalogue.pdf'}
             download="ESKO-Lifts-Catalogue.pdf"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1E5EFF] hover:bg-[#1449D6] text-white text-sm font-semibold shadow-[0_8px_24px_-4px_rgba(30,94,255,0.45)] transition-all shrink-0 self-start lg:self-auto"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[#1E5EFF] hover:bg-[#1449D6] text-white text-sm font-semibold shadow-[0_8px_24px_-4px_rgba(30,94,255,0.45)] transition-all shrink-0 self-start lg:self-auto"
           >
             <Download className="w-4 h-4" />
             <span>Download Catalogue (PDF)</span>
@@ -114,12 +114,12 @@ export default function SpecificationsPage({ onOpenEnquiry }: SpecificationsPage
         <div className="space-y-4">
           <div className="flex items-center gap-2.5">
             <Ruler className="w-5 h-5 text-[#1E5EFF]" />
-            <h2 className="text-2xl font-extrabold text-[#0B1F3B]">
+            <h2 className="text-2xl font-semibold text-[#0B1F3B]">
               Standard Dimensions — Passenger Elevator (mm)
             </h2>
           </div>
 
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto spec-scroll">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto spec-scroll">
             <table className="w-full text-sm text-center min-w-[820px]">
               <thead>
                 <tr className="bg-[#0B1F3B] text-white text-xs uppercase tracking-wider">
@@ -170,7 +170,7 @@ export default function SpecificationsPage({ onOpenEnquiry }: SpecificationsPage
               <tbody className="divide-y divide-slate-100">
                 {rows.map((r, i) => (
                   <tr key={i} className="hover:bg-[#F5F7FA] transition-colors">
-                    <td className="py-3 px-3 font-extrabold text-[#0B1F3B] border-r border-slate-100">{r.persons}</td>
+                    <td className="py-3 px-3 font-semibold text-[#0B1F3B] border-r border-slate-100">{r.persons}</td>
                     <td className="py-3 px-3 font-semibold text-slate-700 border-r border-slate-100">{r.loadKg}</td>
                     {(doorMode === 'both' || doorMode === 'center') && (
                       <>
@@ -200,7 +200,7 @@ export default function SpecificationsPage({ onOpenEnquiry }: SpecificationsPage
         {/* Speed Clearances + Engineering Notes */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-6 space-y-4">
-            <h2 className="text-xl font-extrabold text-[#0B1F3B]">
+            <h2 className="text-xl font-semibold text-[#0B1F3B]">
               Lift Speed &amp; Shaft Clearances (mm)
             </h2>
             <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
@@ -232,10 +232,10 @@ export default function SpecificationsPage({ onOpenEnquiry }: SpecificationsPage
             </p>
           </div>
 
-          <div className="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+          <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
             <div className="flex items-center gap-2 mb-4">
               <Info className="w-5 h-5 text-[#1E5EFF]" />
-              <h2 className="text-xl font-extrabold text-[#0B1F3B]">Engineering Notes</h2>
+              <h2 className="text-xl font-semibold text-[#0B1F3B]">Engineering Notes</h2>
             </div>
             <ol className="space-y-2.5 text-sm text-slate-700 list-decimal list-inside leading-relaxed">
               {engineeringNotes.map((note, idx) => (
@@ -247,11 +247,11 @@ export default function SpecificationsPage({ onOpenEnquiry }: SpecificationsPage
 
         {/* Official CAD / Technical Plans from PDF Page 3 */}
         <div className="space-y-5">
-          <h2 className="text-2xl font-extrabold text-[#0B1F3B]">
+          <h2 className="text-2xl font-semibold text-[#0B1F3B]">
             Lift Well &amp; Machine Room Layout Plans
           </h2>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
               <h3 className="text-base font-bold text-[#0B1F3B]">
                 Center Opening Doors Plan
               </h3>
@@ -274,7 +274,7 @@ export default function SpecificationsPage({ onOpenEnquiry }: SpecificationsPage
               </div>
             </div>
 
-            <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3 lg:col-span-2">
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 lg:col-span-2">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                 <div className="space-y-3">
                   <h3 className="text-base font-bold text-[#0B1F3B]">

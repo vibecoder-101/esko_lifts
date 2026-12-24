@@ -5,7 +5,7 @@ import {
   useEskoStore,
   type VideoItem,
 } from '../context/EskoStoreContext';
-import { Reveal, TextLineReveal } from './MotionPrimitives';
+import { Eyebrow, Reveal, TextLineReveal } from './MotionPrimitives';
 import VideoLightboxModal from './VideoLightboxModal';
 
 /**
@@ -24,14 +24,7 @@ export function VideoShowcaseSection() {
       <div className="relative z-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 pb-6 border-b border-white/12">
           <div>
-            <Reveal>
-              <div className="flex items-center gap-3 mb-3">
-                <span className="w-8 h-px bg-[#00B4FF]" />
-                <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#00B4FF]">
-                  In Motion · Project Reels
-                </span>
-              </div>
-            </Reveal>
+            <Eyebrow tone="dark" className="mb-3">In Motion · Project Reels</Eyebrow>
             <h2 className="text-3xl sm:text-5xl font-semibold text-white">
               <TextLineReveal>
                 Watch Our{' '}
@@ -115,14 +108,7 @@ export function ClientReviewsSection() {
     <section className="w-full px-5 sm:px-8 lg:px-14 xl:px-20 py-24 lg:py-28 bg-white border-t border-slate-200/70">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 pb-6 border-b border-slate-200/90">
         <div>
-          <Reveal>
-            <div className="flex items-center gap-3 mb-3">
-              <span className="w-8 h-px bg-[#1E5EFF]" />
-              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#1E5EFF]">
-                Verified Client Voices
-              </span>
-            </div>
-          </Reveal>
+          <Eyebrow className="mb-3">Verified Client Voices</Eyebrow>
           <h2 className="text-3xl sm:text-5xl font-semibold text-[#0B1F3B]">
             <TextLineReveal>
               Trusted by Builders &amp;{' '}

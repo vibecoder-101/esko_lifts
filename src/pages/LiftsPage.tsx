@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Download } from 'lucide-react';
+import PageHero from '../components/PageHero';
+import { Reveal } from '../components/MotionPrimitives';
 import { useEskoStore } from '../context/EskoStoreContext';
 
 interface LiftsPageProps {
@@ -24,25 +26,13 @@ export default function LiftsPage({ onOpenEnquiry }: LiftsPageProps) {
 
   return (
     <div className="bg-[#FAFBFD] min-h-screen">
-      {/* Dark Header Banner — Matches Mockup "Our Lifts" page */}
-      <section className="relative bg-[#0B1F3B] pt-32 pb-16 overflow-hidden">
-        <img
-          src="/images/hero-elevator.jpg"
-          alt="ESKO Lifts range"
-          className="absolute inset-0 w-full h-full object-cover opacity-25"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#07152B] via-[#0B1F3B]/90 to-[#0B1F3B]/60" />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-xs text-slate-300 mb-3">
-            <Link to="/" className="hover:text-white">Home</Link> <span className="mx-1.5">/</span>{' '}
-            <span className="text-[#00B4FF]">Our Lifts</span>
-          </p>
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-white">Our Lifts</h1>
-          <p className="text-slate-200 mt-3 max-w-2xl text-base sm:text-lg">
-            A complete range of elevators designed for every space — from compact private homes and hospitals to high-rise commercial towers and heavy-duty factories.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        crumb="Our Lifts"
+        lead="Our"
+        accent="Lifts"
+        description="A complete range of elevators designed for every space — from compact private homes and hospitals to high-rise commercial towers and heavy-duty factories."
+        image="/images/hero-elevator.jpg"
+      />
 
       {/* Filter Bar + Catalog Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
@@ -73,50 +63,51 @@ export default function LiftsPage({ onOpenEnquiry }: LiftsPageProps) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-          {filtered.map((lift) => (
-            <div
-              key={lift.id}
-              className="group bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-[0_10px_30px_-12px_rgba(11,31,59,0.08)] hover:shadow-[0_22px_40px_-14px_rgba(11,31,59,0.16)] transition-all flex flex-col"
-            >
-              <Link to={`/lifts/${lift.slug}`} className="block relative h-60 overflow-hidden bg-slate-100">
-                <img
-                  src={lift.heroImage}
-                  alt={lift.name}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#0B1F3B]/80 backdrop-blur-sm text-white text-[11px] font-semibold">
-                  {lift.speedRange}
-                </span>
-              </Link>
-              <div className="p-6 flex flex-col flex-1">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h2 className="text-xl font-bold text-[#0B1F3B] group-hover:text-[#1E5EFF] transition-colors">
-                      {lift.name}
-                    </h2>
-                    <p className="text-xs font-semibold text-[#1E5EFF] mt-1">{lift.capacityRange}</p>
+          {filtered.map((lift, idx) => (
+            <Reveal key={lift.id} delay={(idx % 3) * 0.08} className="h-full">
+              <div
+                className="group h-full bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-[0_10px_30px_-12px_rgba(11,31,59,0.08)] hover:shadow-[0_22px_40px_-14px_rgba(11,31,59,0.16)] transition-all flex flex-col"
+              >
+                <Link to={`/lifts/${lift.slug}`} className="block relative h-60 overflow-hidden bg-slate-100">
+                  <img
+                    src={lift.heroImage}
+                    alt={lift.name}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#0B1F3B]/80 backdrop-blur-sm text-white text-[11px] font-semibold">
+                    {lift.speedRange}
+                  </span>
+                </Link>
+                <div className="p-6 flex flex-col flex-1">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h2 className="text-xl font-bold text-[#0B1F3B] group-hover:text-[#1E5EFF] transition-colors">
+                        {lift.name}
+                      </h2>
+                      <p className="text-xs font-semibold text-[#1E5EFF] mt-1">{lift.capacityRange}</p>
+                    </div>
+                  </div>
+                  <p className="text-sm text-slate-600 mt-3 leading-relaxed flex-1">
+                    {lift.tagline}
+                  </p>
+                  <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <Link
+                      to={`/lifts/${lift.slug}`}
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0B1F3B] hover:text-[#1E5EFF] transition-colors"
+                    >
+                      <span>View Details</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                    <button
+                      onClick={() => onOpenEnquiry(lift.name)}
+                      className="px-4 py-1.5 rounded-full bg-[#F5F7FA] hover:bg-[#1E5EFF] text-[#0B1F3B] hover:text-white text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      Get Quote
+                    </button>
                   </div>
                 </div>
-                <p className="text-sm text-slate-600 mt-3 leading-relaxed flex-1">
-                  {lift.tagline}
-                </p>
-                <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                  <Link
-                    to={`/lifts/${lift.slug}`}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0B1F3B] hover:text-[#1E5EFF] transition-colors"
-                  >
-                    <span>View Details</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                  <button
-                    onClick={() => onOpenEnquiry(lift.name)}
-                    className="px-4 py-1.5 rounded-full bg-[#F5F7FA] hover:bg-[#1E5EFF] text-[#0B1F3B] hover:text-white text-xs font-semibold transition-colors cursor-pointer"
-                  >
-                    Get Quote
-                  </button>
-                </div>
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>

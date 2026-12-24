@@ -24,6 +24,8 @@
 
 @layer base {
   html {
+    /* Reserve the scrollbar so the page doesn't shift when the intro unlocks it */
+    scrollbar-gutter: stable;
     font-family: var(--font-sans);
     background-color: #FAFBFD;
     color: #0F172A;
@@ -100,6 +102,33 @@
   border-bottom: 1px solid rgba(11, 31, 59, 0.07);
 }
 
+/* Brushed-steel door panels used by scroll-triggered door reveals */
+.lift-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, #98a4b4 0%, #c9d1db 38%, #dde3ea 56%, #b3bdca 100%);
+  will-change: transform;
+}
+.lift-door--left {
+  left: 0;
+  box-shadow: inset -1px 0 0 rgba(6, 18, 36, 0.45);
+}
+.lift-door--right {
+  right: 0;
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.55);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Custom thin scrollbar for spec tables */
 .spec-scroll::-webkit-scrollbar {
   height: 6px;
@@ -126,4 +155,16 @@ html.lenis body {
 }
 .lenis.lenis-smooth [data-lenis-prevent] {
   overscroll-behavior: contain;
+}
+
+/* Held while the intro doors are closed */
+html.scroll-locked {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-reel-motion,
+  .elevator-beam {
+    animation: none;
+  }
 }

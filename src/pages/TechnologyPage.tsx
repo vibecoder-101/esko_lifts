@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -12,7 +11,16 @@ import {
 import type { DriveSystem } from '../data/eskoData';
 import { useEskoStore } from '../context/EskoStoreContext';
 import MachineSpotlightModal from '../components/MachineSpotlightModal';
-import { ARCH_EASE, Reveal, TextLineReveal } from '../components/MotionPrimitives';
+import PageHero from '../components/PageHero';
+import {
+  ARCH_EASE,
+  CurtainImage,
+  Eyebrow,
+  ParallaxFrame,
+  Reveal,
+  TextLineReveal,
+} from '../components/MotionPrimitives';
+import { scrollToY } from '../lib/smoothScroll';
 
 interface TechnologyPageProps {
   onOpenEnquiry: (liftType?: string) => void;
@@ -74,45 +82,28 @@ export default function TechnologyPage({ onOpenEnquiry }: TechnologyPageProps) {
     const el = document.getElementById(id);
     if (el) {
       const y = el.getBoundingClientRect().top + window.scrollY - 132;
-      window.scrollTo({ top: y, behavior: 'smooth' });
+      scrollToY(y);
     }
   };
 
   return (
     <div className="bg-[#FAFBFD] min-h-screen">
-      {/* Full-Width Architectural Header */}
-      <section className="relative bg-[#0B1F3B] pt-32 pb-16 overflow-hidden">
-        <div className="absolute inset-0 blueprint-grid opacity-20 pointer-events-none" />
-        <div className="relative z-10 w-full px-5 sm:px-8 lg:px-14 xl:px-20">
-          <p className="text-xs text-slate-300 mb-4">
-            <Link to="/" className="hover:text-white transition-colors">Home</Link>{' '}
-            <span className="mx-2 text-slate-500">/</span>
-            <span className="text-[#00B4FF] font-medium">Technology</span>
-          </p>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div className="lg:col-span-8">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white leading-[1.06]">
-                Engineering &amp;{' '}
-                <em className="font-editorial font-normal italic text-[#E2F1FF] text-[1.1em]">
-                  Technology
-                </em>
-              </h1>
-              <p className="text-slate-300 mt-4 max-w-2xl text-base sm:text-lg leading-relaxed">
-                Every ESKO elevator combines proven global traction drives, precision shaft guidance, multi-layer safety interlocks, and intelligent VVVF control. Explore the complete system below.
-              </p>
-            </div>
-            <div className="lg:col-span-4 lg:text-right">
-              <button
-                onClick={() => onOpenEnquiry('Technical Engineering Consultation')}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[#1E5EFF] hover:bg-white text-white hover:text-[#0B1F3B] text-sm font-semibold transition-colors cursor-pointer"
-              >
-                <span>Speak to an Engineer</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        crumb="Technology"
+        lead="Engineering &"
+        accent="Technology"
+        description="Every ESKO elevator combines proven global traction drives, precision shaft guidance, multi-layer safety interlocks, and intelligent VVVF control. Explore the complete system below."
+        wide
+        action={
+          <button
+            onClick={() => onOpenEnquiry('Technical Engineering Consultation')}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[#1E5EFF] hover:bg-white text-white hover:text-[#0B1F3B] text-sm font-semibold transition-colors cursor-pointer"
+          >
+            <span>Speak to an Engineer</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </button>
+        }
+      />
 
       {/* Subtle Sticky Section Anchor Jump-Nav (Replaces Filter-Style Tabs!) */}
       <nav className="sticky top-20 z-30 bg-white/92 backdrop-blur-md border-b border-slate-200/80">
@@ -137,12 +128,7 @@ export default function TechnologyPage({ onOpenEnquiry }: TechnologyPageProps) {
       >
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 pb-6 border-b border-slate-200/80">
           <div>
-            <div className="flex items-center gap-3 mb-3">
-              <span className="w-8 h-px bg-[#1E5EFF]" />
-              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#1E5EFF]">
-                01 · Traction Drive Machines
-              </span>
-            </div>
+            <Eyebrow className="mb-3">01 · Traction Drive Machines</Eyebrow>
             <h2 className="text-3xl sm:text-4xl font-semibold text-[#0B1F3B]">
               <TextLineReveal>
                 Choose Your{' '}
@@ -248,12 +234,7 @@ export default function TechnologyPage({ onOpenEnquiry }: TechnologyPageProps) {
       >
         <div className="mb-12 pb-6 border-b border-slate-200/90 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <div className="flex items-center gap-3 mb-3">
-              <span className="w-8 h-px bg-[#1E5EFF]" />
-              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#1E5EFF]">
-                02 · Anatomy of an Elevator
-              </span>
-            </div>
+            <Eyebrow className="mb-3">02 · Anatomy of an Elevator</Eyebrow>
             <h2 className="text-3xl sm:text-4xl font-semibold text-[#0B1F3B]">
               <TextLineReveal>
                 Inside the{' '}
@@ -367,12 +348,7 @@ export default function TechnologyPage({ onOpenEnquiry }: TechnologyPageProps) {
         className="w-full px-5 sm:px-8 lg:px-14 xl:px-20 py-20 lg:py-24 bg-white border-b border-slate-200/70"
       >
         <div className="mb-12 pb-6 border-b border-slate-200/80">
-          <div className="flex items-center gap-3 mb-3">
-            <span className="w-8 h-px bg-[#1E5EFF]" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#1E5EFF]">
-              03 · Passenger Protection
-            </span>
-          </div>
+          <Eyebrow className="mb-3">03 · Passenger Protection</Eyebrow>
           <h2 className="text-3xl sm:text-4xl font-semibold text-[#0B1F3B]">
             <TextLineReveal>
               Multi-Layer{' '}
@@ -383,21 +359,36 @@ export default function TechnologyPage({ onOpenEnquiry }: TechnologyPageProps) {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
-          {SAFETY_FEATURES.map((item, idx) => (
-            <Reveal key={item.title} delay={idx * 0.05}>
-              <div className="pt-5 border-t border-slate-200 space-y-3 h-full">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold tracking-[0.18em] text-[#1E5EFF]">
-                    {item.num}
-                  </span>
-                  <ShieldAlert className="w-4 h-4 text-[#0B1F3B]/50" strokeWidth={1.7} />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <figure className="lg:col-span-4">
+            <CurtainImage className="rounded-2xl">
+              <ParallaxFrame
+                src="/images/lift-shaft-interior.jpg"
+                alt="View down a lift shaft showing guide rails, suspension ropes and the car-top pulley"
+                className="h-[400px] sm:h-[520px] lg:h-[600px]"
+              />
+            </CurtainImage>
+            <figcaption className="mt-3 text-xs text-slate-500">
+              Inside a lift shaft: guide rails, suspension ropes and the car-top pulley.
+            </figcaption>
+          </figure>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:col-span-8 gap-x-8 gap-y-10">
+            {SAFETY_FEATURES.map((item, idx) => (
+              <Reveal key={item.title} delay={idx * 0.05}>
+                <div className="pt-5 border-t border-slate-200 space-y-3 h-full">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold tracking-[0.18em] text-[#1E5EFF]">
+                      {item.num}
+                    </span>
+                    <ShieldAlert className="w-4 h-4 text-[#0B1F3B]/50" strokeWidth={1.7} />
+                  </div>
+                  <h3 className="text-lg font-semibold text-[#0B1F3B]">{item.title}</h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
                 </div>
-                <h3 className="text-lg font-semibold text-[#0B1F3B]">{item.title}</h3>
-                <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
-              </div>
-            </Reveal>
-          ))}
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -407,12 +398,7 @@ export default function TechnologyPage({ onOpenEnquiry }: TechnologyPageProps) {
         className="w-full px-5 sm:px-8 lg:px-14 xl:px-20 py-20 lg:py-24 bg-[#0B1F3B] text-white"
       >
         <div className="mb-12 pb-6 border-b border-white/12">
-          <div className="flex items-center gap-3 mb-3">
-            <span className="w-8 h-px bg-[#00B4FF]" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#00B4FF]">
-              04 · Intelligence &amp; Efficiency
-            </span>
-          </div>
+          <Eyebrow tone="dark" className="mb-3">04 · Intelligence &amp; Efficiency</Eyebrow>
           <h2 className="text-3xl sm:text-4xl font-semibold text-white">
             <TextLineReveal>
               Smart{' '}
