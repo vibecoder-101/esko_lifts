@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Download, Info, Ruler } from 'lucide-react';
+import { LiftPlansExplorer } from '../components/LiftPlans';
 import { useEskoStore } from '../context/EskoStoreContext';
+import { isOfferedSize, KG_PER_PERSON } from '../data/capacity';
+import { DOOR_SHAFT_SIZES } from '../data/liftPlans';
 
 interface SpecificationsPageProps {
   onOpenEnquiry: (liftType?: string) => void;
@@ -15,12 +18,13 @@ export default function SpecificationsPage({ onOpenEnquiry }: SpecificationsPage
   const [highlightPersons, setHighlightPersons] = useState<number | 'all'>('all');
 
   const engineeringNotes = settings?.engineeringNotes || [];
+  const offered = passengerDimensions.filter((r) => isOfferedSize(r.persons));
   const rows =
     highlightPersons === 'all'
-      ? passengerDimensions
-      : passengerDimensions.filter((r) => r.persons === highlightPersons);
+      ? offered
+      : offered.filter((r) => r.persons === highlightPersons);
 
-  const uniquePersons = Array.from(new Set(passengerDimensions.map((r) => r.persons)));
+  const uniquePersons = Array.from(new Set(offered.map((r) => r.persons)));
 
   return (
     <div className="bg-[#FAFBFD] min-h-screen pt-20">
@@ -118,6 +122,10 @@ export default function SpecificationsPage({ onOpenEnquiry }: SpecificationsPage
               Standard Dimensions — Passenger Elevator (mm)
             </h2>
           </div>
+          <p className="text-sm text-slate-600">
+            Load is based on {KG_PER_PERSON} Kg per person. Commercial and goods lifts start from 5 persons
+            (340 Kg) and go up to 1 ton.
+          </p>
 
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto spec-scroll">
             <table className="w-full text-sm text-center min-w-[820px]">
@@ -194,6 +202,54 @@ export default function SpecificationsPage({ onOpenEnquiry }: SpecificationsPage
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+
+        {/* Sample plans redrawn from ESKO working drawings */}
+        <div className="space-y-5">
+          <div>
+            <h2 className="text-2xl font-semibold text-[#0B1F3B]">Sample Lift Plans</h2>
+            <p className="text-sm text-slate-600 mt-1 max-w-2xl">
+              Real layouts by lift type, to help you plan the shaft before construction starts.
+            </p>
+          </div>
+          <LiftPlansExplorer />
+        </div>
+
+        {/* Minimum shaft width by door opening */}
+        <div className="space-y-5">
+          <div>
+            <h2 className="text-2xl font-semibold text-[#0B1F3B]">
+              Minimum Shaft Width by Door Opening
+            </h2>
+            <p className="text-sm text-slate-600 mt-1">
+              For traction and gearless lifts with automatic doors. All sizes in mm.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {DOOR_SHAFT_SIZES.map((group) => (
+              <div key={group.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <h3 className="px-5 py-4 text-base font-semibold text-[#0B1F3B]">{group.title}</h3>
+                <table className="w-full text-sm text-center tabular-nums">
+                  <thead className="bg-[#0B1F3B] text-white text-xs uppercase tracking-wider">
+                    <tr>
+                      <th className="py-3 px-3">Clear Opening</th>
+                      <th className="py-3 px-3">Door Header</th>
+                      <th className="py-3 px-3">Min Shaft</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {group.rows.map((r) => (
+                      <tr key={r.opening} className="hover:bg-[#F5F7FA]">
+                        <td className="py-2.5 px-3 font-semibold text-[#0B1F3B]">{r.opening}</td>
+                        <td className="py-2.5 px-3 text-slate-700">{r.header}</td>
+                        <td className="py-2.5 px-3 font-semibold text-[#1E5EFF]">{r.shaft}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -302,7 +358,7 @@ export default function SpecificationsPage({ onOpenEnquiry }: SpecificationsPage
                   <div className="rounded-2xl bg-[#0B1F3B] text-white p-5 space-y-3">
                     <h4 className="font-bold text-lg">Need Custom Working Drawings?</h4>
                     <p className="text-xs text-slate-300 leading-relaxed">
-                      Share your architectural shaft dimensions with our Hyderabad, Ananthapuramu, or Kurnool office and we will prepare tailored CAD working drawings for your civil team.
+                      Share your architectural shaft dimensions with our Hyderabad, Anantapur, or Kurnool office and we will prepare tailored CAD working drawings for your civil team.
                     </p>
                     <button
                       onClick={() => onOpenEnquiry('Custom Shaft CAD Drawing')}

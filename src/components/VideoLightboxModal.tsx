@@ -37,13 +37,13 @@ export default function VideoLightboxModal({ video, onClose }: VideoLightboxModa
             exit={{ opacity: 0, scale: 0.96, y: 14 }}
             transition={{ duration: 0.34, ease: ARCH_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-4xl bg-[#0B1F3B] rounded-2xl overflow-hidden shadow-2xl border border-white/12"
+            className={`w-full ${parsed.vertical ? 'max-w-md' : 'max-w-4xl'} max-h-[94vh] flex flex-col bg-[#0B1F3B] rounded-2xl overflow-hidden shadow-2xl border border-white/12`}
           >
             {/* Header */}
             <div className="px-6 py-4 flex items-center justify-between gap-4 border-b border-white/10">
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#00B4FF]">
-                  {video.category} · {video.duration}
+                  {[video.category, video.duration].filter(Boolean).join(' · ')}
                 </p>
                 <h3 className="text-lg sm:text-xl font-semibold text-white truncate">
                   {video.title}
@@ -59,7 +59,7 @@ export default function VideoLightboxModal({ video, onClose }: VideoLightboxModa
             </div>
 
             {/* Player Stage */}
-            <div className="relative aspect-video bg-black">
+            <div className={`relative bg-black ${parsed.vertical ? 'h-[68vh]' : 'aspect-video'}`}>
               {parsed.type === 'direct' ? (
                 <video
                   src={parsed.embedUrl}

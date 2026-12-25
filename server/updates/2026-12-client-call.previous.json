@@ -1,0 +1,411 @@
+{
+  "stats": [
+    {
+      "value": "15+",
+      "label": "Years of Expertise",
+      "icon": "award"
+    },
+    {
+      "value": "500+",
+      "label": "Installations",
+      "icon": "building"
+    },
+    {
+      "value": "7",
+      "label": "Lift Categories",
+      "icon": "layers"
+    },
+    {
+      "value": "3",
+      "label": "Service Locations",
+      "icon": "map-pin"
+    }
+  ],
+  "heroSubtitle": "Precision-engineered Passenger, Hospital, Commercial, Residential, Home, Goods, and Hydraulic elevators serving Telangana & Andhra Pradesh.",
+  "lifts": {
+    "passenger": {
+      "capacityRange": "4 – 16 Persons (272 – 1088 Kg)",
+      "specifications": [
+        {
+          "label": "Capacity Range",
+          "value": "4 to 16 Persons (272 – 1088 Kgs)"
+        },
+        {
+          "label": "Rated Speed",
+          "value": "0.7 to 1.0 m/s, 1.25 m/s, 1.5 m/s"
+        },
+        {
+          "label": "Door Types",
+          "value": "Center Opening / Telescopic Side Opening"
+        },
+        {
+          "label": "Pit Depth",
+          "value": "1600 mm (up to 1.25 m/s) / 1800 mm (1.5 m/s)"
+        },
+        {
+          "label": "Overhead Minimum",
+          "value": "4800 mm – 5500 mm"
+        },
+        {
+          "label": "Power Supply",
+          "value": "400V, 3-Phase, 4-Wire, 50Hz + 230V 1-Phase"
+        },
+        {
+          "label": "Drive Options",
+          "value": "MRL Motor / Montanari M67 / Gear Motor"
+        },
+        {
+          "label": "Shaft Wall Requirement",
+          "value": "Min. 150 mm RCC or 230 mm brick"
+        }
+      ],
+      "cabinFinishes": [
+        {
+          "name": "Hairline SS 304 Classic",
+          "finish": "Brushed Stainless Steel 304 panels",
+          "ceiling": "Recessed LED dome with perimeter glow",
+          "floor": "Polished granite or anti-skid marble",
+          "swatch": "#9CA3AF"
+        },
+        {
+          "name": "Champagne Gold Luxury",
+          "finish": "PVD Champagne Titanium SS with mirror center",
+          "ceiling": "Warm 3000K recessed architectural coffer",
+          "floor": "Beige Italian marble inlay",
+          "swatch": "#C8A97E"
+        },
+        {
+          "name": "Matte Black & Glass",
+          "finish": "Matte charcoal SS trim with toughened glass rear",
+          "ceiling": "Linear cool-white LED diffuser blades",
+          "floor": "Dark basalt satin stone",
+          "swatch": "#1F2937"
+        },
+        {
+          "name": "Wood-Tone Warm Villa",
+          "finish": "Walnut laminate accents with satin SS corners",
+          "ceiling": "Soft perimeter cove with micro-spots",
+          "floor": "Warm matte oak-finish vinyl / stone",
+          "swatch": "#8B5E3C"
+        }
+      ]
+    },
+    "hospital": {
+      "capacityRange": "13 – 26 Persons (884 – 1768 Kg)",
+      "specifications": [
+        {
+          "label": "Typical Capacity",
+          "value": "13, 15, 20, or 26 Persons (Stretcher Grade)"
+        },
+        {
+          "label": "Rated Speed",
+          "value": "0.7 – 1.5 m/s (VVVF controlled)"
+        },
+        {
+          "label": "Door Width",
+          "value": "1000 mm – 1300 mm Clear Entrance"
+        },
+        {
+          "label": "Interior Material",
+          "value": "Anti-microbial / Hairline SS 304"
+        },
+        {
+          "label": "Lighting",
+          "value": "Glare-free indirect medical LED ceiling"
+        },
+        {
+          "label": "Emergency Mode",
+          "value": "Priority fire & stretcher key switch + ARD"
+        }
+      ],
+      "cabinFinishes": [
+        {
+          "name": "Hairline SS 304 Classic",
+          "finish": "Brushed Stainless Steel 304 panels",
+          "ceiling": "Recessed LED dome with perimeter glow",
+          "floor": "Polished granite or anti-skid marble",
+          "swatch": "#9CA3AF"
+        },
+        {
+          "name": "Champagne Gold Luxury",
+          "finish": "PVD Champagne Titanium SS with mirror center",
+          "ceiling": "Warm 3000K recessed architectural coffer",
+          "floor": "Beige Italian marble inlay",
+          "swatch": "#C8A97E"
+        }
+      ]
+    },
+    "commercial": {
+      "capacityRange": "8 – 20 Persons (544 – 1360 Kg)",
+      "specifications": [
+        {
+          "label": "Capacity Range",
+          "value": "8 to 20 Persons (544 – 1360 Kg)"
+        },
+        {
+          "label": "Rated Speed",
+          "value": "1.0 m/s, 1.25 m/s, 1.5 m/s"
+        },
+        {
+          "label": "Control System",
+          "value": "Simplex / Duplex Full Collective Microprocessor"
+        },
+        {
+          "label": "Power Supply",
+          "value": "400V, 3-Phase, 50Hz"
+        },
+        {
+          "label": "Door Configuration",
+          "value": "Center Opening Automatic"
+        },
+        {
+          "label": "Drive Machine",
+          "value": "Montanari M67 / High-Efficiency MRL"
+        }
+      ],
+      "cabinFinishes": [
+        {
+          "name": "Hairline SS 304 Classic",
+          "finish": "Brushed Stainless Steel 304 panels",
+          "ceiling": "Recessed LED dome with perimeter glow",
+          "floor": "Polished granite or anti-skid marble",
+          "swatch": "#9CA3AF"
+        },
+        {
+          "name": "Champagne Gold Luxury",
+          "finish": "PVD Champagne Titanium SS with mirror center",
+          "ceiling": "Warm 3000K recessed architectural coffer",
+          "floor": "Beige Italian marble inlay",
+          "swatch": "#C8A97E"
+        },
+        {
+          "name": "Matte Black & Glass",
+          "finish": "Matte charcoal SS trim with toughened glass rear",
+          "ceiling": "Linear cool-white LED diffuser blades",
+          "floor": "Dark basalt satin stone",
+          "swatch": "#1F2937"
+        },
+        {
+          "name": "Wood-Tone Warm Villa",
+          "finish": "Walnut laminate accents with satin SS corners",
+          "ceiling": "Soft perimeter cove with micro-spots",
+          "floor": "Warm matte oak-finish vinyl / stone",
+          "swatch": "#8B5E3C"
+        }
+      ]
+    },
+    "residential": {
+      "capacityRange": "4 – 10 Persons (272 – 680 Kg)",
+      "specifications": [
+        {
+          "label": "Capacity Range",
+          "value": "4 to 10 Persons (272 – 680 Kg)"
+        },
+        {
+          "label": "Rated Speed",
+          "value": "0.7 to 1.0 m/s"
+        },
+        {
+          "label": "Pit Depth",
+          "value": "1600 mm"
+        },
+        {
+          "label": "Minimum Overhead",
+          "value": "4800 mm"
+        },
+        {
+          "label": "Door Options",
+          "value": "Auto Vision / Swing / Collapsible"
+        },
+        {
+          "label": "Drive Options",
+          "value": "MRL Motor / Gear Motor"
+        }
+      ],
+      "cabinFinishes": [
+        {
+          "name": "Hairline SS 304 Classic",
+          "finish": "Brushed Stainless Steel 304 panels",
+          "ceiling": "Recessed LED dome with perimeter glow",
+          "floor": "Polished granite or anti-skid marble",
+          "swatch": "#9CA3AF"
+        },
+        {
+          "name": "Champagne Gold Luxury",
+          "finish": "PVD Champagne Titanium SS with mirror center",
+          "ceiling": "Warm 3000K recessed architectural coffer",
+          "floor": "Beige Italian marble inlay",
+          "swatch": "#C8A97E"
+        },
+        {
+          "name": "Matte Black & Glass",
+          "finish": "Matte charcoal SS trim with toughened glass rear",
+          "ceiling": "Linear cool-white LED diffuser blades",
+          "floor": "Dark basalt satin stone",
+          "swatch": "#1F2937"
+        },
+        {
+          "name": "Wood-Tone Warm Villa",
+          "finish": "Walnut laminate accents with satin SS corners",
+          "ceiling": "Soft perimeter cove with micro-spots",
+          "floor": "Warm matte oak-finish vinyl / stone",
+          "swatch": "#8B5E3C"
+        }
+      ]
+    },
+    "home": {
+      "capacityRange": "2 – 6 Persons (180 – 408 Kg)",
+      "highlights": [
+        "Minimal structural modification — compact shaft footprint",
+        "Elegant panoramic glass or brushed steel enclosures",
+        "Soft start-stop engineered for elderly & family comfort",
+        "Safety glass doors with infrared curtain or swing interlock",
+        "Low energy draw suitable for domestic power supplies"
+      ],
+      "specifications": [
+        {
+          "label": "Capacity Range",
+          "value": "2 to 6 Persons (180 – 408 Kg)"
+        },
+        {
+          "label": "Rated Speed",
+          "value": "0.4 to 0.7 m/s"
+        },
+        {
+          "label": "Power Supply",
+          "value": "230V 1-Phase or 400V 3-Phase"
+        },
+        {
+          "label": "Stops Supported",
+          "value": "G+1 to G+4 Residential Levels"
+        },
+        {
+          "label": "Shaft Options",
+          "value": "RCC / Brick / Self-Supporting Glass Frame"
+        },
+        {
+          "label": "Door Options",
+          "value": "SS Glass Auto / MS-SS Swing Door"
+        }
+      ],
+      "cabinFinishes": [
+        {
+          "name": "Hairline SS 304 Classic",
+          "finish": "Brushed Stainless Steel 304 panels",
+          "ceiling": "Recessed LED dome with perimeter glow",
+          "floor": "Polished granite or anti-skid marble",
+          "swatch": "#9CA3AF"
+        },
+        {
+          "name": "Champagne Gold Luxury",
+          "finish": "PVD Champagne Titanium SS with mirror center",
+          "ceiling": "Warm 3000K recessed architectural coffer",
+          "floor": "Beige Italian marble inlay",
+          "swatch": "#C8A97E"
+        },
+        {
+          "name": "Matte Black & Glass",
+          "finish": "Matte charcoal SS trim with toughened glass rear",
+          "ceiling": "Linear cool-white LED diffuser blades",
+          "floor": "Dark basalt satin stone",
+          "swatch": "#1F2937"
+        },
+        {
+          "name": "Wood-Tone Warm Villa",
+          "finish": "Walnut laminate accents with satin SS corners",
+          "ceiling": "Soft perimeter cove with micro-spots",
+          "floor": "Warm matte oak-finish vinyl / stone",
+          "swatch": "#8B5E3C"
+        }
+      ]
+    },
+    "goods": {
+      "capacityRange": "500 – 5000 Kg Heavy Load",
+      "specifications": [
+        {
+          "label": "Load Capacity",
+          "value": "500 Kg, 1000 Kg, 2000 Kg up to 5000 Kg"
+        },
+        {
+          "label": "Rated Speed",
+          "value": "0.25 to 0.5 m/s"
+        },
+        {
+          "label": "Flooring",
+          "value": "Anti-skid MS Chequered Plate"
+        },
+        {
+          "label": "Cabin Construction",
+          "value": "Heavy-gauge MS Powder Coated / SS"
+        },
+        {
+          "label": "Drive System",
+          "value": "Heavy-Duty Gear Motor / Hydraulic"
+        },
+        {
+          "label": "Door Type",
+          "value": "Collapsible Gate / Heavy MS Bi-Parting"
+        }
+      ]
+    },
+    "hydraulic": {
+      "capacityRange": "3 – 15 Persons / Up to 3000 Kg",
+      "specifications": [
+        {
+          "label": "Typical Travel",
+          "value": "G+1 to G+4 (Low-Rise Applications)"
+        },
+        {
+          "label": "Capacity",
+          "value": "300 Kg to 3000 Kg (Passenger or Goods)"
+        },
+        {
+          "label": "Rated Speed",
+          "value": "0.3 to 0.6 m/s"
+        },
+        {
+          "label": "Machine Room",
+          "value": "Compact remote cabinet (ground level)"
+        },
+        {
+          "label": "Safety Valve",
+          "value": "Integrated pressure relief & rupture valve"
+        },
+        {
+          "label": "Descent Mode",
+          "value": "Smooth hydraulic gravity descent"
+        }
+      ],
+      "cabinFinishes": [
+        {
+          "name": "Hairline SS 304 Classic",
+          "finish": "Brushed Stainless Steel 304 panels",
+          "ceiling": "Recessed LED dome with perimeter glow",
+          "floor": "Polished granite or anti-skid marble",
+          "swatch": "#9CA3AF"
+        },
+        {
+          "name": "Champagne Gold Luxury",
+          "finish": "PVD Champagne Titanium SS with mirror center",
+          "ceiling": "Warm 3000K recessed architectural coffer",
+          "floor": "Beige Italian marble inlay",
+          "swatch": "#C8A97E"
+        },
+        {
+          "name": "Matte Black & Glass",
+          "finish": "Matte charcoal SS trim with toughened glass rear",
+          "ceiling": "Linear cool-white LED diffuser blades",
+          "floor": "Dark basalt satin stone",
+          "swatch": "#1F2937"
+        },
+        {
+          "name": "Wood-Tone Warm Villa",
+          "finish": "Walnut laminate accents with satin SS corners",
+          "ceiling": "Soft perimeter cove with micro-spots",
+          "floor": "Warm matte oak-finish vinyl / stone",
+          "swatch": "#8B5E3C"
+        }
+      ]
+    }
+  }
+}

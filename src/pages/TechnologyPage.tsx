@@ -415,9 +415,9 @@ export default function TechnologyPage({ onOpenEnquiry }: TechnologyPageProps) {
               <div className="w-12 h-12 rounded-xl bg-[#1E5EFF]/25 text-[#00B4FF] flex items-center justify-center">
                 <Cpu className="w-6 h-6" />
               </div>
-              <h3 className="text-2xl font-semibold">Microprocessor Collective Controller</h3>
+              <h3 className="text-2xl font-semibold">Arkel Control System</h3>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Serial-bus microprocessor logic coordinates hall calls, car calls, door dwell timers, and duplex group dispatching to cut wait times and minimize empty travel.
+                Our lifts run on Arkel controllers. The controller coordinates hall calls, car calls, door dwell timers, and duplex group dispatching to cut wait times and minimize empty travel.
               </p>
               <ul className="space-y-2.5 pt-2 text-sm text-slate-200">
                 <li className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-[#00B4FF] shrink-0" /> Full selective collective dispatch</li>

@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowUpRight, Menu, Phone, X } from 'lucide-react';
 import { ARCH_EASE } from './MotionPrimitives';
 import EskoLogoVector from './EskoLogoVector';
+import { useContact } from '../lib/contact';
 
 interface NavbarProps {
   onOpenEnquiry: () => void;
@@ -23,6 +24,7 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const { phone, callHref } = useContact();
 
   const isDarkHeroRoute =
     location.pathname === '/' ||
@@ -101,7 +103,19 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
         </nav>
 
         {/* Minimal Architectural CTA */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <a
+            href={callHref}
+            aria-label={`Call ESKO LIFTS on ${phone}`}
+            className={`inline-flex items-center gap-2 p-2.5 xl:px-3 rounded-md text-[13px] font-semibold tabular-nums transition-colors duration-300 ${
+              useDarkMode
+                ? 'text-white hover:bg-white/10'
+                : 'text-[#0B1F3B] hover:bg-slate-100'
+            }`}
+          >
+            <Phone className="w-4.5 h-4.5 xl:w-4 xl:h-4" />
+            <span className="hidden xl:inline">{phone}</span>
+          </a>
           <button
             onClick={onOpenEnquiry}
             className={`hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-semibold tracking-[0.02em] transition-all duration-300 cursor-pointer rounded-md ${
@@ -110,7 +124,7 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
                 : 'bg-[#0B1F3B] text-white hover:bg-[#1E5EFF]'
             }`}
           >
-            <span>Enquire</span>
+            <span>Contact Us</span>
             <ArrowUpRight className="w-4 h-4" />
           </button>
 
@@ -160,9 +174,16 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
                 }}
                 className="w-full mt-5 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-md bg-[#1E5EFF] text-white text-sm font-semibold"
               >
-                <span>Request a Quote</span>
+                <span>Contact Us</span>
                 <ArrowUpRight className="w-4 h-4" />
               </button>
+              <a
+                href={callHref}
+                className="w-full mt-3 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-md border border-white/25 text-white text-sm font-semibold tabular-nums"
+              >
+                <Phone className="w-4 h-4" />
+                <span>Call {phone}</span>
+              </a>
             </div>
           </motion.div>
         )}

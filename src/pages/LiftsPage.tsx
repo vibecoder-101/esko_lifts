@@ -17,8 +17,8 @@ export default function LiftsPage({ onOpenEnquiry }: LiftsPageProps) {
 
   const filtered = lifts.filter((lift) => {
     if (activeFilter === 'All') return true;
-    if (activeFilter === 'Residential') return ['residential', 'home', 'passenger', 'hydraulic'].includes(lift.id);
-    if (activeFilter === 'Commercial') return ['passenger', 'commercial', 'hydraulic'].includes(lift.id);
+    if (activeFilter === 'Residential') return ['residential', 'home', 'passenger', 'hydraulic', 'mrl'].includes(lift.id);
+    if (activeFilter === 'Commercial') return ['passenger', 'commercial', 'hydraulic', 'mrl'].includes(lift.id);
     if (activeFilter === 'Healthcare') return lift.id === 'hospital';
     if (activeFilter === 'Industrial') return lift.id === 'goods' || lift.id === 'hydraulic';
     return true;
@@ -30,7 +30,7 @@ export default function LiftsPage({ onOpenEnquiry }: LiftsPageProps) {
         crumb="Our Lifts"
         lead="Our"
         accent="Lifts"
-        description="A complete range of elevators designed for every space — from compact private homes and hospitals to high-rise commercial towers and heavy-duty factories."
+        description="A complete range of elevators designed for every space — from compact private homes and hospitals to high-rise commercial towers and factories."
         image="/images/hero-elevator.jpg"
       />
 
@@ -109,6 +109,29 @@ export default function LiftsPage({ onOpenEnquiry }: LiftsPageProps) {
               </div>
             </Reveal>
           ))}
+
+          {/* Structure lifts for finished buildings; also completes the last row */}
+          {(activeFilter === 'All' || activeFilter === 'Residential') && (
+            <Reveal delay={0.16} className="h-full">
+              <div className="h-full rounded-2xl bg-[#0B1F3B] text-white p-8 flex flex-col justify-between gap-8">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#00B4FF]">Structure lifts</p>
+                  <h2 className="mt-3 text-2xl font-semibold leading-snug">Is your building already built?</h2>
+                  <p className="mt-3 text-sm text-slate-300 leading-relaxed">
+                    We can still add a lift. A steel structure forms the shaft, so there is no need to build
+                    concrete walls. We check the space and suggest the best position at a site survey.
+                  </p>
+                </div>
+                <button
+                  onClick={() => onOpenEnquiry('Structure lift for an existing building')}
+                  className="self-start inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[#1E5EFF] hover:bg-white hover:text-[#0B1F3B] text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  <span>Ask About Structure Lifts</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </Reveal>
+          )}
         </div>
       </section>
     </div>

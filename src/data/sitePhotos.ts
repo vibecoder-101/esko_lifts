@@ -10,5 +10,5 @@ export const EXTRA_GALLERY_PHOTOS: Partial<Record<string, string[]>> = {
 
 /** Cabin finish photos, keyed by finish name. Others show their colour swatch. */
 export const CABIN_FINISH_PHOTOS: Partial<Record<string, string>> = {
-  'Matte Black & Glass': '/images/cabin-matte-black.jpg',
+  'Black Mirror': '/images/cabin-matte-black.jpg',
 };

@@ -8,7 +8,7 @@ import cors from 'cors';
 import multer from 'multer';
 import dotenv from 'dotenv';
 import { pool } from './db.ts';
-import { initDatabase } from './initDb.ts';
+import { hashPassword, initDatabase } from './initDb.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
@@ -49,6 +49,8 @@ const mapSettings = (r: Record<string, any>) => ({
   brandName: r.brand_name,
   tagline: r.tagline,
   email: r.email,
+  phone: r.phone,
+  whatsapp: r.whatsapp,
   instagramHandle: r.instagram_handle,
   instagramUrl: r.instagram_url,
   brochurePath: r.brochure_path,
@@ -316,6 +318,25 @@ app.get('/api/auth/me', requireAdmin, wrap(async (req, res) => {
   res.json({ user: (req as any).adminUser });
 }));
 
+app.post('/api/auth/password', requireAdmin, wrap(async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  const userId = (req as any).adminUser.id;
+  if (String(newPassword || '').length < 10) {
+    res.status(400).json({ error: 'The new password needs at least 10 characters' });
+    return;
+  }
+  const r = await pool.query('SELECT password_hash FROM admin_users WHERE id = $1', [userId]);
+  if (!verifyPassword(String(currentPassword || ''), r.rows[0].password_hash)) {
+    res.status(400).json({ error: 'The current password is not correct' });
+    return;
+  }
+  await pool.query('UPDATE admin_users SET password_hash = $1 WHERE id = $2', [hashPassword(String(newPassword)), userId]);
+  // Sign out every other device that used the old password
+  const token = (req.headers.authorization || '').slice(7).trim();
+  await pool.query('DELETE FROM admin_sessions WHERE user_id = $1 AND token <> $2', [userId, token]);
+  res.json({ ok: true });
+}));
+
 app.post('/api/auth/logout', wrap(async (req, res) => {
   const auth = req.headers.authorization || '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
@@ -326,7 +347,16 @@ app.post('/api/auth/logout', wrap(async (req, res) => {
 }));
 
 // --- FILE UPLOADS (Videos & Images persisted on disk) ---
-app.post('/api/upload', requireAdmin, upload.single('file'), (req, res) => {
+// Serverless hosts wipe their disk, so an uploaded file would vanish soon after.
+const requireDisk = (_req: Request, res: Response, next: NextFunction) => {
+  if (isServerless) {
+    res.status(501).json({ error: 'This website cannot store video files. Paste a YouTube or Instagram link instead.' });
+    return;
+  }
+  next();
+};
+
+app.post('/api/upload', requireAdmin, requireDisk, upload.single('file'), (req, res) => {
   if (!req.file) {
     res.status(400).json({ error: 'No file uploaded' });
     return;
@@ -363,6 +393,8 @@ app.put('/api/settings', requireAdmin, wrap(async (req, res) => {
       hero_subtitle = COALESCE($10, hero_subtitle),
       stats = COALESCE($11::jsonb, stats),
       engineering_notes = COALESCE($12::jsonb, engineering_notes),
+      phone = COALESCE($13, phone),
+      whatsapp = COALESCE($14, whatsapp),
       updated_at = NOW()
      WHERE id = 1 RETURNING *`,
     [
@@ -378,6 +410,8 @@ app.put('/api/settings', requireAdmin, wrap(async (req, res) => {
       b.heroSubtitle ?? null,
       b.stats ? JSON.stringify(b.stats) : null,
       b.engineeringNotes ? JSON.stringify(b.engineeringNotes) : null,
+      b.phone ?? null,
+      b.whatsapp ?? null,
     ]
   );
   res.json(mapSettings(r.rows[0]));
@@ -449,7 +483,7 @@ app.post('/api/videos', requireAdmin, wrap(async (req, res) => {
   const r = await pool.query(
     `INSERT INTO videos (id, title, category, location, description, url, thumbnail, placement, duration, published)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
-    [id, b.title, b.category || 'Commercial Lifts', b.location || 'Hyderabad', b.description || '', b.url, b.thumbnail || '/images/hero-seamless.jpg', b.placement || 'showcase', b.duration || '01:30', b.published ?? true]
+    [id, b.title, b.category || 'Commercial Lifts', b.location || 'Hyderabad', b.description || '', b.url, b.thumbnail || '/images/hero-seamless.jpg', b.placement || 'showcase', b.duration ?? '', b.published ?? true]
   );
   res.status(201).json(mapVideo(r.rows[0]));
 }));
@@ -617,9 +651,11 @@ app.put('/api/lifts/:id', requireAdmin, wrap(async (req, res) => {
       speed_range = COALESCE($6, speed_range),
       overview = COALESCE($7, overview),
       hero_image = COALESCE($8, hero_image),
+      highlights = COALESCE($9::jsonb, highlights),
+      specifications = COALESCE($10::jsonb, specifications),
       updated_at = NOW()
-     WHERE id = $9 RETURNING *`,
-    [b.name ?? null, b.shortName ?? null, b.tagline ?? null, b.cardDescription ?? null, b.capacityRange ?? null, b.speedRange ?? null, b.overview ?? null, b.heroImage ?? null, req.params.id]
+     WHERE id = $11 RETURNING *`,
+    [b.name ?? null, b.shortName ?? null, b.tagline ?? null, b.cardDescription ?? null, b.capacityRange ?? null, b.speedRange ?? null, b.overview ?? null, b.heroImage ?? null, b.highlights ? JSON.stringify(b.highlights) : null, b.specifications ? JSON.stringify(b.specifications) : null, req.params.id]
   );
   if (r.rowCount === 0) { res.status(404).json({ error: 'Not found' }); return; }
   res.json(mapLift(r.rows[0]));

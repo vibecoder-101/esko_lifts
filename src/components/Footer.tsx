@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Download, Mail, MapPin } from 'lucide-react';
+import { ArrowRight, Download, Mail, MapPin, Phone } from 'lucide-react';
 import { useEskoStore } from '../context/EskoStoreContext';
 import EskoLogoVector from './EskoLogoVector';
+import { WhatsAppIcon } from './WhatsApp';
+import { useContact } from '../lib/contact';
 
 interface FooterProps {
   onOpenEnquiry: () => void;
@@ -9,6 +11,7 @@ interface FooterProps {
 
 export default function Footer({ onOpenEnquiry }: FooterProps) {
   const { settings, lifts, offices } = useEskoStore();
+  const { phone, callHref, whatsappLink } = useContact();
   const brochurePath = settings?.brochurePath || '/brochure/ESKO-Lifts-Catalogue.pdf';
   const email = settings?.email || 'eskolifts@gmail.com';
   const instagramHandle = settings?.instagramHandle || 'esko.lifts';
@@ -31,7 +34,7 @@ export default function Footer({ onOpenEnquiry }: FooterProps) {
               Request Custom Shaft Drawings or a Free Quote
             </h2>
             <p className="text-slate-300 mt-1.5 text-sm sm:text-base">
-              Our engineering teams in Hyderabad, Ananthapuramu, and Kurnool assist with site surveys &amp; working drawings.
+              Our engineering teams in Hyderabad, Anantapur, and Kurnool assist with site surveys &amp; working drawings.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -62,7 +65,27 @@ export default function Footer({ onOpenEnquiry }: FooterProps) {
           <p className="text-slate-300 text-sm leading-relaxed max-w-sm">
             Manufacturing, designing, and installing practical, stylish, and safety-certified vertical mobility solutions for residential, commercial, hospital, and industrial spaces.
           </p>
-          <div className="flex flex-col gap-2.5 pt-1">
+          <div className="flex flex-col items-start gap-2.5 pt-1">
+            <a
+              href={callHref}
+              className="inline-flex items-center gap-2.5 text-sm text-slate-200 hover:text-[#00B4FF] transition-colors"
+            >
+              <span className="w-8 h-8 rounded-lg bg-white/8 flex items-center justify-center">
+                <Phone className="w-4 h-4 text-[#00B4FF]" />
+              </span>
+              <span>{phone}</span>
+            </a>
+            <a
+              href={whatsappLink()}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2.5 text-sm text-slate-200 hover:text-[#00B4FF] transition-colors"
+            >
+              <span className="w-8 h-8 rounded-lg bg-white/8 flex items-center justify-center">
+                <WhatsAppIcon className="w-4 h-4 text-[#00B4FF]" />
+              </span>
+              <span>WhatsApp us</span>
+            </a>
             <a
               href={`mailto:${email}`}
               className="inline-flex items-center gap-2.5 text-sm text-slate-200 hover:text-[#00B4FF] transition-colors"

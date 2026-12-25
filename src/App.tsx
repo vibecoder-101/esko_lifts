@@ -1,9 +1,10 @@
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import EnquiryModal from './components/EnquiryModal';
+import { WhatsAppButton } from './components/WhatsApp';
 import ScrollToTop from './components/ScrollToTop';
 import EskoIntroLoader from './components/EskoIntroLoader';
 import { EskoStoreProvider } from './context/EskoStoreContext';
@@ -22,7 +23,9 @@ import TechnologyPage from './pages/TechnologyPage';
 import SpecificationsPage from './pages/SpecificationsPage';
 import AboutPage from './pages/AboutPage';
 import ProjectsPage from './pages/ProjectsPage';
-import AdminPage from './pages/AdminPage';
+
+// Visitors never need the admin panel, so it is only downloaded on /admin
+const AdminPage = lazy(() => import('./pages/AdminPage'));
 
 function AppShell() {
   const location = useLocation();
@@ -46,7 +49,9 @@ function AppShell() {
     return (
       <>
         <ScrollToTop />
-        <AdminPage />
+        <Suspense fallback={<div className="min-h-screen bg-[#061224]" />}>
+          <AdminPage />
+        </Suspense>
       </>
     );
   }
@@ -143,6 +148,8 @@ function AppShell() {
           </main>
 
           <Footer onOpenEnquiry={() => openEnquiry()} />
+
+          <WhatsAppButton />
 
           <EnquiryModal
             isOpen={enquiryOpen}

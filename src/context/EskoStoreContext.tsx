@@ -4,7 +4,9 @@ import {
   useContext,
   useEffect,
   useState,
+  type Dispatch,
   type ReactNode,
+  type SetStateAction,
 } from 'react';
 import type {
   DimensionRow,
@@ -20,6 +22,8 @@ export interface SiteSettings {
   brandName: string;
   tagline: string;
   email: string;
+  phone?: string;
+  whatsapp?: string;
   instagramHandle: string;
   instagramUrl: string;
   brochurePath: string;
@@ -125,6 +129,7 @@ interface EskoStoreContextValue {
 
   // Mutations (all persisted directly to PostgreSQL)
   updateSettings: (patch: Partial<SiteSettings>) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   addReview: (review: Omit<ReviewItem, 'id' | 'date'>) => Promise<void>;
   updateReview: (id: string, patch: Partial<ReviewItem>) => Promise<void>;
   deleteReview: (id: string) => Promise<void>;
@@ -155,35 +160,50 @@ interface EskoStoreContextValue {
 
 const TOKEN_KEY = 'esko_admin_token_v1';
 
+const YOUTUBE_URL =
+  /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/;
+const INSTAGRAM_URL = /instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(p|reels?|tv)\/([A-Za-z0-9_-]+)/;
+
+export type VideoSource = 'youtube' | 'vimeo' | 'instagram' | 'direct';
+
 export function parseVideoUrl(url: string): {
-  type: 'youtube' | 'vimeo' | 'direct';
+  type: VideoSource;
   embedUrl: string;
+  /** Reels and Shorts are filmed upright and need a tall player. */
+  vertical: boolean;
 } {
   const trimmed = (url || '').trim();
-  const ytMatch = trimmed.match(
-    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/
-  );
-  if (ytMatch) {
+  const youtube = trimmed.match(YOUTUBE_URL);
+  if (youtube) {
     return {
       type: 'youtube',
-      embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`,
+      embedUrl: `https://www.youtube.com/embed/${youtube[1]}?autoplay=1&rel=0`,
+      vertical: trimmed.includes('/shorts/'),
     };
   }
-  const vimeoMatch = trimmed.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-  if (vimeoMatch) {
+  const instagram = trimmed.match(INSTAGRAM_URL);
+  if (instagram) {
+    const kind = instagram[1] === 'reels' ? 'reel' : instagram[1];
+    return {
+      type: 'instagram',
+      embedUrl: `https://www.instagram.com/${kind}/${instagram[2]}/embed/`,
+      vertical: true,
+    };
+  }
+  const vimeo = trimmed.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vimeo) {
     return {
       type: 'vimeo',
-      embedUrl: `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1`,
+      embedUrl: `https://player.vimeo.com/video/${vimeo[1]}?autoplay=1`,
+      vertical: false,
     };
   }
-  return { type: 'direct', embedUrl: trimmed };
+  return { type: 'direct', embedUrl: trimmed, vertical: false };
 }
 
 export function getYoutubeThumb(url: string): string | null {
-  const ytMatch = (url || '').match(
-    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/
-  );
-  return ytMatch ? `https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg` : null;
+  const match = (url || '').match(YOUTUBE_URL);
+  return match ? `https://img.youtube.com/vi/${match[1]}/hqdefault.jpg` : null;
 }
 
 const EskoStoreContext = createContext<EskoStoreContextValue | null>(null);
@@ -300,225 +320,79 @@ export function EskoStoreProvider({ children }: { children: ReactNode }) {
     setEnquiries([]);
   };
 
-  // --- Real Server File Upload ---
+  /** Calls the API and turns failures into a message the admin can act on. */
+  const request = async (path: string, method: string, body?: unknown) => {
+    const isFile = body instanceof FormData;
+    const res = await fetch(`/api/${path}`, {
+      method,
+      headers: isFile ? { Authorization: `Bearer ${getToken()}` } : authHeaders(),
+      body: body === undefined || isFile ? (body as FormData | undefined) : JSON.stringify(body),
+    });
+    if (res.status === 401) {
+      localStorage.removeItem(TOKEN_KEY);
+      setAdminUser(null);
+      throw new Error('Your session has ended. Please sign in again.');
+    }
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(data?.error || 'Could not save. Please try again.');
+    return data;
+  };
+
   const uploadFile = async (file: File): Promise<string> => {
-    const fd = new FormData();
-    fd.append('file', file);
-    const res = await fetch('/api/upload', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${getToken()}` },
-      body: fd,
-    });
-    if (!res.ok) throw new Error('File upload failed');
-    const data = await res.json();
-    return data.url;
+    const form = new FormData();
+    form.append('file', file);
+    return (await request('upload', 'POST', form)).url;
   };
 
-  // --- Settings ---
-  const updateSettings = async (patch: Partial<SiteSettings>) => {
-    const res = await fetch('/api/settings', {
-      method: 'PUT',
-      headers: authHeaders(),
-      body: JSON.stringify(patch),
-    });
-    if (!res.ok) throw new Error('Failed to update settings');
-    setSettings(await res.json());
+  const updateSettings = async (patch: Partial<SiteSettings>) =>
+    setSettings(await request('settings', 'PUT', patch));
+
+  const changePassword = async (currentPassword: string, newPassword: string) => {
+    await request('auth/password', 'POST', { currentPassword, newPassword });
   };
 
-  // --- Reviews ---
-  const addReview = async (review: Omit<ReviewItem, 'id' | 'date'>) => {
-    const res = await fetch('/api/reviews', {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify(review),
-    });
-    if (!res.ok) throw new Error('Failed to add review');
-    const created = await res.json();
-    setReviews((prev) => [created, ...prev]);
-  };
+  /** Add, update and delete for one list, kept in step with the database. */
+  function listActions<T extends { id: string }, New>(
+    path: string,
+    setList: Dispatch<SetStateAction<T[]>>,
+    addTo: 'start' | 'end' = 'start'
+  ) {
+    return {
+      add: async (item: New) => {
+        const created: T = await request(path, 'POST', item);
+        setList((prev) => (addTo === 'start' ? [created, ...prev] : [...prev, created]));
+      },
+      update: async (id: string, patch: Partial<T>) => {
+        const updated: T = await request(`${path}/${id}`, 'PUT', patch);
+        setList((prev) => prev.map((item) => (item.id === id ? updated : item)));
+      },
+      remove: async (id: string) => {
+        await request(`${path}/${id}`, 'DELETE');
+        setList((prev) => prev.filter((item) => item.id !== id));
+      },
+    };
+  }
 
-  const updateReview = async (id: string, patch: Partial<ReviewItem>) => {
-    const res = await fetch(`/api/reviews/${id}`, {
-      method: 'PUT',
-      headers: authHeaders(),
-      body: JSON.stringify(patch),
-    });
-    if (!res.ok) throw new Error('Failed to update review');
-    const updated = await res.json();
-    setReviews((prev) => prev.map((r) => (r.id === id ? updated : r)));
-  };
+  const reviewActions = listActions<ReviewItem, Omit<ReviewItem, 'id' | 'date'>>('reviews', setReviews);
+  const videoActions = listActions<VideoItem, Omit<VideoItem, 'id' | 'createdAt'>>('videos', setVideos);
+  const projectActions = listActions<ProjectItem, Omit<ProjectItem, 'id'>>('projects', setProjects);
+  const officeActions = listActions<OfficeLocation, Omit<OfficeLocation, 'id'>>('offices', setOffices, 'end');
+  const doorActions = listActions<LiftDoor, Omit<LiftDoor, 'id'>>('doors', setDoors, 'end');
+  const driveActions = listActions<DriveSystem, never>('drives', setDrives);
+  const liftActions = listActions<LiftCategory, never>('lifts', setLifts);
 
-  const deleteReview = async (id: string) => {
-    const res = await fetch(`/api/reviews/${id}`, { method: 'DELETE', headers: authHeaders() });
-    if (!res.ok) throw new Error('Failed to delete review');
-    setReviews((prev) => prev.filter((r) => r.id !== id));
-  };
-
-  // --- Videos ---
-  const addVideo = async (video: Omit<VideoItem, 'id' | 'createdAt'>) => {
-    const res = await fetch('/api/videos', {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify(video),
-    });
-    if (!res.ok) throw new Error('Failed to add video');
-    const created = await res.json();
-    setVideos((prev) => [created, ...prev]);
-  };
-
-  const updateVideo = async (id: string, patch: Partial<VideoItem>) => {
-    const res = await fetch(`/api/videos/${id}`, {
-      method: 'PUT',
-      headers: authHeaders(),
-      body: JSON.stringify(patch),
-    });
-    if (!res.ok) throw new Error('Failed to update video');
-    const updated = await res.json();
-    setVideos((prev) => prev.map((v) => (v.id === id ? updated : v)));
-  };
-
-  const deleteVideo = async (id: string) => {
-    const res = await fetch(`/api/videos/${id}`, { method: 'DELETE', headers: authHeaders() });
-    if (!res.ok) throw new Error('Failed to delete video');
-    setVideos((prev) => prev.filter((v) => v.id !== id));
-  };
-
-  // --- Offices ---
-  const addOffice = async (office: Omit<OfficeLocation, 'id'>) => {
-    const res = await fetch('/api/offices', {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify(office),
-    });
-    if (!res.ok) throw new Error('Failed to add office');
-    const created = await res.json();
-    setOffices((prev) => [...prev, created]);
-  };
-
-  const updateOffice = async (id: string, patch: Partial<OfficeLocation>) => {
-    const res = await fetch(`/api/offices/${id}`, {
-      method: 'PUT',
-      headers: authHeaders(),
-      body: JSON.stringify(patch),
-    });
-    if (!res.ok) throw new Error('Failed to update office');
-    const updated = await res.json();
-    setOffices((prev) => prev.map((o) => (o.id === id ? updated : o)));
-  };
-
-  const deleteOffice = async (id: string) => {
-    const res = await fetch(`/api/offices/${id}`, { method: 'DELETE', headers: authHeaders() });
-    if (!res.ok) throw new Error('Failed to delete office');
-    setOffices((prev) => prev.filter((o) => o.id !== id));
-  };
-
-  // --- Projects ---
-  const addProject = async (project: Omit<ProjectItem, 'id'>) => {
-    const res = await fetch('/api/projects', {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify(project),
-    });
-    if (!res.ok) throw new Error('Failed to add project');
-    const created = await res.json();
-    setProjects((prev) => [created, ...prev]);
-  };
-
-  const updateProject = async (id: string, patch: Partial<ProjectItem>) => {
-    const res = await fetch(`/api/projects/${id}`, {
-      method: 'PUT',
-      headers: authHeaders(),
-      body: JSON.stringify(patch),
-    });
-    if (!res.ok) throw new Error('Failed to update project');
-    const updated = await res.json();
-    setProjects((prev) => prev.map((p) => (p.id === id ? updated : p)));
-  };
-
-  const deleteProject = async (id: string) => {
-    const res = await fetch(`/api/projects/${id}`, { method: 'DELETE', headers: authHeaders() });
-    if (!res.ok) throw new Error('Failed to delete project');
-    setProjects((prev) => prev.filter((p) => p.id !== id));
-  };
-
-  // --- Doors ---
-  const addDoor = async (door: Omit<LiftDoor, 'id'>) => {
-    const res = await fetch('/api/doors', {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify(door),
-    });
-    if (!res.ok) throw new Error('Failed to add door');
-    const created = await res.json();
-    setDoors((prev) => [...prev, created]);
-  };
-
-  const updateDoor = async (id: string, patch: Partial<LiftDoor>) => {
-    const res = await fetch(`/api/doors/${id}`, {
-      method: 'PUT',
-      headers: authHeaders(),
-      body: JSON.stringify(patch),
-    });
-    if (!res.ok) throw new Error('Failed to update door');
-    const updated = await res.json();
-    setDoors((prev) => prev.map((d) => (d.id === id ? updated : d)));
-  };
-
-  const deleteDoor = async (id: string) => {
-    const res = await fetch(`/api/doors/${id}`, { method: 'DELETE', headers: authHeaders() });
-    if (!res.ok) throw new Error('Failed to delete door');
-    setDoors((prev) => prev.filter((d) => d.id !== id));
-  };
-
-  // --- Drives & Lifts ---
-  const updateDrive = async (id: string, patch: Partial<DriveSystem>) => {
-    const res = await fetch(`/api/drives/${id}`, {
-      method: 'PUT',
-      headers: authHeaders(),
-      body: JSON.stringify(patch),
-    });
-    if (!res.ok) throw new Error('Failed to update drive system');
-    const updated = await res.json();
-    setDrives((prev) => prev.map((d) => (d.id === id ? updated : d)));
-  };
-
-  const updateLift = async (id: string, patch: Partial<LiftCategory>) => {
-    const res = await fetch(`/api/lifts/${id}`, {
-      method: 'PUT',
-      headers: authHeaders(),
-      body: JSON.stringify(patch),
-    });
-    if (!res.ok) throw new Error('Failed to update lift category');
-    const updated = await res.json();
-    setLifts((prev) => prev.map((l) => (l.id === id ? updated : l)));
-  };
-
-  // --- Enquiries ---
   const addEnquiry = async (enquiry: Omit<EnquiryItem, 'id' | 'status' | 'createdAt'>) => {
-    const res = await fetch('/api/enquiries', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(enquiry),
-    });
-    if (!res.ok) throw new Error('Failed to submit enquiry');
-    const created = await res.json();
+    const created: EnquiryItem = await request('enquiries', 'POST', enquiry);
     setEnquiries((prev) => [created, ...prev]);
   };
 
   const updateEnquiryStatus = async (id: string, status: EnquiryStatus) => {
-    const res = await fetch(`/api/enquiries/${id}`, {
-      method: 'PATCH',
-      headers: authHeaders(),
-      body: JSON.stringify({ status }),
-    });
-    if (!res.ok) throw new Error('Failed to update status');
-    const updated = await res.json();
+    const updated: EnquiryItem = await request(`enquiries/${id}`, 'PATCH', { status });
     setEnquiries((prev) => prev.map((e) => (e.id === id ? updated : e)));
   };
 
   const deleteEnquiry = async (id: string) => {
-    const res = await fetch(`/api/enquiries/${id}`, { method: 'DELETE', headers: authHeaders() });
-    if (!res.ok) throw new Error('Failed to delete enquiry');
+    await request(`enquiries/${id}`, 'DELETE');
     setEnquiries((prev) => prev.filter((e) => e.id !== id));
   };
 
@@ -546,23 +420,24 @@ export function EskoStoreProvider({ children }: { children: ReactNode }) {
         refreshEnquiries,
         uploadFile,
         updateSettings,
-        addReview,
-        updateReview,
-        deleteReview,
-        addVideo,
-        updateVideo,
-        deleteVideo,
-        addOffice,
-        updateOffice,
-        deleteOffice,
-        addProject,
-        updateProject,
-        deleteProject,
-        addDoor,
-        updateDoor,
-        deleteDoor,
-        updateDrive,
-        updateLift,
+        changePassword,
+        addReview: reviewActions.add,
+        updateReview: reviewActions.update,
+        deleteReview: reviewActions.remove,
+        addVideo: videoActions.add,
+        updateVideo: videoActions.update,
+        deleteVideo: videoActions.remove,
+        addOffice: officeActions.add,
+        updateOffice: officeActions.update,
+        deleteOffice: officeActions.remove,
+        addProject: projectActions.add,
+        updateProject: projectActions.update,
+        deleteProject: projectActions.remove,
+        addDoor: doorActions.add,
+        updateDoor: doorActions.update,
+        deleteDoor: doorActions.remove,
+        updateDrive: driveActions.update,
+        updateLift: liftActions.update,
         addEnquiry,
         updateEnquiryStatus,
         deleteEnquiry,

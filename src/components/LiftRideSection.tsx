@@ -177,7 +177,7 @@ export default function LiftRideSection({ lifts }: { lifts: LiftCategory[] }) {
             </Link>
 
             {/* Car operating panel */}
-            <div className="self-center flex flex-col items-center gap-2.5 rounded-2xl bg-[#0B1F3B] px-3 py-4 shadow-[0_20px_44px_-20px_rgba(11,31,59,0.6)]">
+            <div className="self-center flex flex-col items-center gap-2 [@media(max-height:700px)]:gap-1.5 rounded-2xl bg-[#0B1F3B] px-3 py-4 shadow-[0_20px_44px_-20px_rgba(11,31,59,0.6)]">
               <div className="mb-1 flex flex-col items-center" aria-hidden="true">
                 <ChevronUp
                   className={`w-5 h-5 transition-colors duration-300 ${goingUp ? 'text-[#49C13B]' : 'text-white/20'}`}
@@ -197,7 +197,7 @@ export default function LiftRideSection({ lifts }: { lifts: LiftCategory[] }) {
                     title={l.name}
                     aria-label={`Go to ${l.name}`}
                     aria-current={i === active}
-                    className={`w-10 h-10 rounded-full border text-sm font-semibold tabular-nums transition-all duration-300 cursor-pointer ${
+                    className={`w-10 h-10 [@media(max-height:700px)]:w-9 [@media(max-height:700px)]:h-9 rounded-full border text-sm font-semibold tabular-nums transition-all duration-300 cursor-pointer ${
                       i === active
                         ? 'border-[#00B4FF] text-white bg-[#1E5EFF] shadow-[0_0_0_4px_rgba(0,180,255,0.18)]'
                         : 'border-white/20 text-white/70 hover:border-white/60 hover:text-white'

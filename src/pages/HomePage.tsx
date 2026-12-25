@@ -106,7 +106,7 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
     return () => clearInterval(timer);
   }, [videoAvailable]);
 
-  const featuredLifts = lifts.slice(0, 6);
+  const featuredLifts = lifts.filter((l) => l.id !== 'mrl').slice(0, 6);
 
   return (
     <div className="bg-[#FAFBFD]">
@@ -250,18 +250,18 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
 
         {/* Bottom Architectural Stats Strip + Reel Progress */}
         <div className="relative z-10 border-t border-white/12 bg-[#061224]/70 backdrop-blur-md">
-          <div className="w-full px-5 sm:px-8 lg:px-14 xl:px-20 py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-x-10 gap-y-4 flex-1">
+          <div className="w-full pl-5 pr-[76px] sm:pl-8 sm:pr-24 lg:px-14 xl:pl-20 xl:pr-28 py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 sm:gap-x-10 gap-y-4 flex-1">
               {stats.map((stat, i) => {
                 const Icon = STAT_ICON_MAP[stat.icon] ?? Award;
                 return (
-                  <div key={stat.label} className="flex items-center gap-3.5">
+                  <div key={stat.label} className="flex items-center gap-2.5 sm:gap-3.5">
                     <Icon className="w-4 h-4 text-[#00B4FF] shrink-0" strokeWidth={1.75} />
                     <div>
                       <p className="text-xl sm:text-2xl font-semibold text-white leading-none tracking-tight">
                         <RollingNumber value={stat.value} delay={0.3 + i * 0.1} />
                       </p>
-                      <p className="text-[11px] uppercase tracking-[0.12em] text-slate-300/80 mt-1">
+                      <p className="text-[11px] uppercase tracking-[0.06em] sm:tracking-[0.12em] text-slate-300/80 mt-1">
                         {stat.label}
                       </p>
                     </div>
@@ -387,7 +387,7 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
                   to="/lifts"
                   className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B1F3B] hover:text-[#1E5EFF] group"
                 >
-                  <span>View All 7 Categories</span>
+                  <span>View All {lifts.length} Categories</span>
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </Reveal>
@@ -425,28 +425,28 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
               ))}
             </div>
 
-            {/* 7th Category: Hydraulic Lifts Feature Strip */}
+            {/* MRL feature strip */}
             <Reveal delay={0.12}>
               <Link
-                to="/lifts/hydraulic-lifts"
+                to="/lifts/mrl-lifts"
                 className="mt-8 group flex flex-col md:flex-row items-center gap-7 p-6 sm:p-8 rounded-2xl bg-white border border-slate-200/90 hover:border-[#1E5EFF]/40 shadow-[0_12px_32px_-16px_rgba(11,31,59,0.1)] transition-all duration-300"
               >
                 <div className="w-full md:w-64 h-40 rounded-xl overflow-hidden shrink-0">
                   <img
-                    src="/images/lift-hydraulic.jpg"
-                    alt="Hydraulic Lifts"
+                    src="/images/passenger-lift-lobby.jpg"
+                    alt="MRL lifts"
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 </div>
                 <div className="flex-1 text-center md:text-left">
                   <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#1E5EFF] mb-2">
-                    07 · Low-Rise Specialist
+                    New · Machine Room-Less
                   </p>
                   <h3 className="text-2xl font-semibold text-[#0B1F3B] group-hover:text-[#1E5EFF] transition-colors">
-                    Hydraulic Lifts — No Overhead Machine Room
+                    MRL Lifts: No Machine Room
                   </h3>
                   <p className="text-sm text-slate-600 mt-2 max-w-2xl leading-relaxed">
-                    Ideal for villas, showrooms, and heritage retrofits up to G+4. Zero lifting motor power on gravity-assisted descent with integrated rupture safety valves.
+                    The motor sits inside the shaft, so nothing is built on your roof. Made for luxury homes and villas, with a pitless option.
                   </p>
                 </div>
                 <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#0B1F3B] group-hover:bg-[#1E5EFF] text-white text-sm font-semibold shrink-0 transition-colors">
@@ -599,7 +599,7 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
                 Telangana &amp; Andhra Pradesh
               </p>
               <h2 className="text-2xl sm:text-4xl font-semibold text-[#0B1F3B]">
-                3 Offices Serving You Locally
+                {offices.length} Offices Serving You Locally
               </h2>
             </div>
           </Reveal>
@@ -655,11 +655,7 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
                 {settings?.tagline || 'Practical and stylish lifts'}
               </h3>
               <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
-                From precision shaft engineering and Italian-grade traction drives to bespoke stainless steel and panoramic glass cabins, ESKO LIFTS delivers end-to-end vertical mobility across Hyderabad, Ananthapuramu, and Kurnool.
-              </p>
-              <p className="text-xs text-[#00B4FF]/90 bg-white/5 border border-white/10 rounded-lg px-4 py-3 mb-6">
-                <strong>Pro Tip for Your Custom Video:</strong> Drop any high-resolution MP4 installation reel at{' '}
-                <code className="text-white">public/videos/hero-elevator.mp4</code> and the homepage hero automatically switches from the animated architectural reel to your live looping video.
+                From precision shaft engineering and Italian-grade traction drives to bespoke stainless steel and panoramic glass cabins, ESKO LIFTS delivers end-to-end vertical mobility across Hyderabad, Anantapur, and Kurnool.
               </p>
               <div className="flex flex-wrap gap-3">
                 <button

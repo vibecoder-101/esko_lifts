@@ -10,7 +10,10 @@ import {
   Users,
   Waves,
 } from 'lucide-react';
+import { LiftPlanCard } from '../components/LiftPlans';
 import { DoorReveal, Reveal } from '../components/MotionPrimitives';
+import { isOfferedSize } from '../data/capacity';
+import { planForLift } from '../data/liftPlans';
 import { CABIN_FINISH_PHOTOS, EXTRA_GALLERY_PHOTOS } from '../data/sitePhotos';
 import { useEskoStore } from '../context/EskoStoreContext';
 
@@ -44,6 +47,7 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
   }
 
   const gallery = [...new Set([...lift.gallery, ...(EXTRA_GALLERY_PHOTOS[lift.id] ?? [])])];
+  const plan = planForLift(lift.id);
   const compatibleDoors = doors.filter((d) => lift.recommendedDoors.includes(d.id));
 
   return (
@@ -246,13 +250,19 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
 
         {activeTab === 'Dimensions' && (
           <div className="space-y-6">
+            {plan && (
+              <div className="space-y-5 pb-6">
+                <h2 className="text-2xl font-semibold text-[#0B1F3B]">Sample Lift Plan</h2>
+                <LiftPlanCard plan={plan} />
+              </div>
+            )}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
                 <h2 className="text-2xl font-semibold text-[#0B1F3B]">
                   Standard Lift Well Dimensions (mm)
                 </h2>
                 <p className="text-sm text-slate-600 mt-1">
-                  Reference table from the official ESKO Passenger Elevator technical catalogue.
+                  Standard ESKO passenger lift sizes, based on 68 Kg per person.
                 </p>
               </div>
               <Link
@@ -278,7 +288,7 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {passengerDimensions.slice(0, 9).map((row, idx) => (
+                  {passengerDimensions.filter((r) => isOfferedSize(r.persons)).map((row, idx) => (
                     <tr key={idx} className="hover:bg-[#F5F7FA] transition-colors">
                       <td className="py-3 px-3 font-bold text-[#0B1F3B]">{row.persons}</td>
                       <td className="py-3 px-3 text-slate-700">{row.loadKg}</td>
@@ -330,29 +340,27 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
             <h2 className="text-2xl font-semibold text-[#0B1F3B]">
               Customizable Cabin Finishes &amp; Interiors
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <p className="text-sm text-slate-600 max-w-2xl">
+              Every finish can be customised. PVC flooring is included, and designer ceilings are optional.
+            </p>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
               {lift.cabinFinishes.map((cabin, idx) => {
                 const photo = CABIN_FINISH_PHOTOS[cabin.name];
                 return (
-                  <Reveal key={cabin.name} delay={(idx % 2) * 0.08} className="h-full">
-                    <div className="h-full bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex items-center gap-5 sm:gap-7 shadow-sm">
+                  <Reveal key={cabin.name} delay={(idx % 4) * 0.06} className="h-full">
+                    <div className="h-full bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
                       {photo ? (
                         <img
                           src={photo}
                           alt={`${cabin.name} lift cabin`}
-                          className="w-28 h-44 sm:w-36 sm:h-56 shrink-0 object-contain"
+                          className="w-full h-44 sm:h-56 object-contain p-4"
                         />
                       ) : (
-                        <div
-                          className="w-28 h-44 sm:w-36 sm:h-56 rounded-xl shrink-0 shadow-inner border border-black/10"
-                          style={{ backgroundColor: cabin.swatch }}
-                        />
+                        <div className="w-full h-44 sm:h-56" style={{ background: cabin.swatch }} />
                       )}
-                      <div className="space-y-2">
-                        <h3 className="text-lg sm:text-xl font-semibold text-[#0B1F3B]">{cabin.name}</h3>
-                        <p className="text-xs sm:text-sm text-slate-600"><strong>Walls:</strong> {cabin.finish}</p>
-                        <p className="text-xs sm:text-sm text-slate-600"><strong>Ceiling:</strong> {cabin.ceiling}</p>
-                        <p className="text-xs sm:text-sm text-slate-600"><strong>Floor:</strong> {cabin.floor}</p>
+                      <div className="p-4 sm:p-5 border-t border-slate-100">
+                        <h3 className="text-base sm:text-lg font-semibold text-[#0B1F3B]">{cabin.name}</h3>
+                        <p className="text-xs sm:text-sm text-slate-600 mt-1">{cabin.finish}</p>
                       </div>
                     </div>
                   </Reveal>

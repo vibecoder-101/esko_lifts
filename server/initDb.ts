@@ -15,7 +15,7 @@ import {
   STATS,
 } from '../src/data/eskoData.ts';
 
-function hashPassword(password: string): string {
+export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
   const hash = crypto.scryptSync(password, salt, 64).toString('hex');
   return `${salt}:${hash}`;
@@ -35,6 +35,8 @@ export async function initDatabase() {
         brand_name TEXT NOT NULL,
         tagline TEXT NOT NULL,
         email TEXT NOT NULL,
+        phone TEXT NOT NULL DEFAULT '',
+        whatsapp TEXT NOT NULL DEFAULT '',
         instagram_handle TEXT NOT NULL,
         instagram_url TEXT NOT NULL,
         brochure_path TEXT NOT NULL,
@@ -48,6 +50,13 @@ export async function initDatabase() {
         engineering_notes JSONB NOT NULL DEFAULT '[]'::jsonb,
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
+    `);
+
+    // Databases created before the contact numbers were added
+    await client.query(`
+      ALTER TABLE site_settings
+        ADD COLUMN IF NOT EXISTS phone TEXT NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS whatsapp TEXT NOT NULL DEFAULT '';
     `);
 
     // 2. Office Locations
@@ -267,14 +276,16 @@ export async function initDatabase() {
     if (sCount.rows[0].c === 0) {
       await client.query(
         `INSERT INTO site_settings
-          (id, brand_name, tagline, email, instagram_handle, instagram_url, brochure_path, logo_path,
+          (id, brand_name, tagline, email, phone, whatsapp, instagram_handle, instagram_url, brochure_path, logo_path,
            hero_eyebrow, hero_headline_lead, hero_headline_accent, hero_headline_bottom, hero_subtitle,
            stats, engineering_notes)
-         VALUES (1,$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14::jsonb)`,
+         VALUES (1,$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15::jsonb,$16::jsonb)`,
         [
           BRAND_INFO.name,
           BRAND_INFO.tagline,
           BRAND_INFO.email,
+          BRAND_INFO.phone,
+          BRAND_INFO.whatsapp,
           BRAND_INFO.instagramHandle,
           BRAND_INFO.instagramUrl,
           BRAND_INFO.brochurePath,
@@ -283,7 +294,7 @@ export async function initDatabase() {
           'Practical and',
           'Stylish',
           'Lifts for Modern Spaces',
-          'Precision-engineered Passenger, Hospital, Commercial, Residential, Home, Goods, and Hydraulic elevators serving Telangana & Andhra Pradesh.',
+          'Precision-engineered Passenger, Hospital, Commercial, Residential, Home, Goods, Hydraulic, and MRL elevators serving Telangana & Andhra Pradesh.',
           JSON.stringify(STATS),
           JSON.stringify(ENGINEERING_NOTES),
         ]
@@ -410,7 +421,7 @@ export async function initDatabase() {
     if (rCount.rows[0].c === 0) {
       const seedReviews = [
         ['rev-1', 'Raghavendra Rao', 'Managing Director', 'Sai Classic Commercial Heights', 'Hyderabad', 'Commercial Lifts', 5, 'ESKO LIFTS delivered twin Montanari M67 elevators right on schedule. The ride smoothness, glass doors, and floor leveling precision exceeded our architect’s expectations.', '2026-10-14', true, true],
-        ['rev-2', 'Dr. Kavitha Reddy', 'Chief Administrator', 'Kalyandurgam Multi-Specialty Care', 'Ananthapuramu', 'Hospital Lifts', 5, 'Zero jerks during stretcher transit and spotless SS 304 hygiene finishes. Their local Ananthapuramu team handled drawings, shaft alignment, and ARD testing seamlessly.', '2026-09-28', true, true],
+        ['rev-2', 'Dr. Kavitha Reddy', 'Chief Administrator', 'Kalyandurgam Multi-Specialty Care', 'Anantapur', 'Hospital Lifts', 5, 'Zero jerks during stretcher transit and spotless SS 304 hygiene finishes. Their local Anantapur team handled drawings, shaft alignment, and ARD testing seamlessly.', '2026-09-28', true, true],
         ['rev-3', 'Srinivasulu Naidu', 'Homeowner', 'Private Duplex Villa', 'Kurnool', 'Home Lifts', 5, 'Our elderly parents use the glass home lift effortlessly every day. Whisper-quiet single-phase operation and a sleek interior that blends perfectly with our staircase.', '2026-11-05', true, true],
         ['rev-4', 'Mahesh Kulkarni', 'Project Engineer', 'Sri Venkateswara Residency', 'Hyderabad', 'Passenger Lifts', 5, 'From initial CAD lift well plans to handover of our 8-person MRL passenger lift, communication was transparent and every millimeter matched the site specification.', '2026-08-19', true, true],
         ['rev-5', 'Pradeep Goud', 'Operations Head', 'Deccan Agro Logistics Hub', 'Kurnool', 'Goods Lifts', 4, 'Our 2-ton geared goods lift runs multiple shifts daily without a hitch. Reinforced chequered flooring and sturdy collapsible gates handle pallet loads cleanly.', '2026-07-11', true, false],
@@ -430,7 +441,7 @@ export async function initDatabase() {
       const seedVideos = [
         ['vid-1', 'Panoramic Glass Atrium Installation', 'Commercial Lifts', 'Kukatpally, Hyderabad', 'A walkthrough of our flagship glass passenger elevator commissioning, VVVF ride smoothness, and lobby door alignment.', 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', '/images/hero-seamless.jpg', 'showcase', '01:45', true],
         ['vid-2', 'Luxury Villa Glass Home Lift Tour', 'Home Lifts', 'Hyderabad, Telangana', 'Compact matte-black steel framing and panoramic glazing designed inside a modern residential staircase atrium.', 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', '/images/lift-home.jpg', 'showcase', '01:18', true],
-        ['vid-3', 'Hospital Stretcher Elevator — Silent Leveling Test', 'Hospital Lifts', 'Ananthapuramu, AP', 'Inside look at jerk-free braking, infrared safety curtains, and brushed SS 304 sanitation-ready interiors.', 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', '/images/lift-hospital.jpg', 'showcase', '02:05', true],
+        ['vid-3', 'Hospital Stretcher Elevator — Silent Leveling Test', 'Hospital Lifts', 'Anantapur, AP', 'Inside look at jerk-free braking, infrared safety curtains, and brushed SS 304 sanitation-ready interiors.', 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', '/images/lift-hospital.jpg', 'showcase', '02:05', true],
       ];
       for (const v of seedVideos) {
         await client.query(

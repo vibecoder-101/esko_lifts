@@ -29,7 +29,7 @@ export default function ProjectsPage({ onOpenEnquiry }: ProjectsPageProps) {
         crumb="Projects"
         lead="Featured"
         accent="Projects"
-        description="Representative elevator installations across Hyderabad, Ananthapuramu, and Kurnool — built for safety, smooth operation, and timeless architectural appeal."
+        description="Representative elevator installations across Hyderabad, Anantapur, and Kurnool — built for safety, smooth operation, and timeless architectural appeal."
       />
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">

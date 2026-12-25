@@ -56,9 +56,11 @@ export function VideoShowcaseSection() {
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-90 group-hover:opacity-100"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#061224]/85 via-[#061224]/25 to-transparent" />
-                    <span className="absolute top-3 right-3 px-2.5 py-1 rounded bg-[#061224]/80 backdrop-blur-sm text-[11px] font-semibold text-white tabular-nums">
-                      {video.duration}
-                    </span>
+                    {video.duration && (
+                      <span className="absolute top-3 right-3 px-2.5 py-1 rounded bg-[#061224]/80 backdrop-blur-sm text-[11px] font-semibold text-white tabular-nums">
+                        {video.duration}
+                      </span>
+                    )}
                     <span className="absolute inset-0 flex items-center justify-center">
                       <span className="w-14 h-14 rounded-full bg-white/95 group-hover:bg-[#1E5EFF] text-[#0B1F3B] group-hover:text-white flex items-center justify-center shadow-2xl transition-all duration-300 group-hover:scale-110">
                         <Play className="w-5 h-5 fill-current ml-0.5" />
