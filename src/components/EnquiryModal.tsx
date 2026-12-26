@@ -4,6 +4,7 @@ import { useEskoStore } from '../context/EskoStoreContext';
 import { capacityLabel, capacityOptions } from '../data/capacity';
 import { useContact } from '../lib/contact';
 import { WhatsAppIcon } from './WhatsApp';
+import { VisitingCardStrip } from './VisitingCardSection';
 
 interface EnquiryModalProps {
   isOpen: boolean;
@@ -184,7 +185,7 @@ export default function EnquiryModal({ isOpen, defaultLift = 'Passenger Lifts', 
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-5">
+          <form onSubmit={handleSubmit} className="px-6 sm:px-8 pt-6 sm:pt-7 pb-5 space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
@@ -335,6 +336,10 @@ export default function EnquiryModal({ isOpen, defaultLift = 'Passenger Lifts', 
             </div>
           </form>
         )}
+
+        <div className="px-6 sm:px-8 pb-6 sm:pb-7">
+          <VisitingCardStrip />
+        </div>
       </div>
     </div>
   );

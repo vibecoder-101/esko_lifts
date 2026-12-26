@@ -27,6 +27,7 @@ import {
   VideoShowcaseSection,
 } from '../components/ReviewsAndVideosSections';
 import LiftRideSection from '../components/LiftRideSection';
+import VisitingCardSection from '../components/VisitingCardSection';
 import { useEskoStore } from '../context/EskoStoreContext';
 import { useIntroRevealed } from '../context/IntroContext';
 import { useMediaQuery } from '../lib/useMediaQuery';
@@ -622,6 +623,9 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
           </div>
         </div>
       </section>
+
+      {/* 9. OFFICIAL VISITING CARD */}
+      <VisitingCardSection variant="light" id="visiting-card" />
 
       {/* Brand Story / Film Modal */}
       <AnimatePresence>

@@ -8,6 +8,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import PageHero from '../components/PageHero';
+import VisitingCardSection from '../components/VisitingCardSection';
 import {
   CurtainImage,
   Eyebrow,
@@ -188,6 +189,8 @@ export default function AboutPage({ onOpenEnquiry }: AboutPageProps) {
             </Reveal>
           ))}
         </div>
+
+        <VisitingCardSection variant="muted" embedded id="visiting-card" />
 
         <div className="bg-[#0B1F3B] text-white rounded-2xl p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-4">

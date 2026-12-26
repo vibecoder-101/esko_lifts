@@ -570,7 +570,7 @@ export const LIFT_CATEGORIES: LiftCategory[] = [
       { label: 'Motor', value: 'Gearless, fitted inside the shaft' },
       { label: 'Capacity', value: 'From 6 Persons (408 Kg)' },
       { label: 'Rated Speed', value: '0.7 to 1.0 m/s' },
-      { label: 'Pit', value: '4 ft in our sample G+2 plan, pitless option available' },
+      { label: 'Pit', value: 'No pit option available (confirmed at site survey)' },
       { label: 'Top Floor Height', value: '10 ft in our sample G+2 plan' },
       { label: 'Doors', value: 'Small vision, half vision or glass auto doors' },
       { label: 'Control System', value: 'Arkel' },

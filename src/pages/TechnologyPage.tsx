@@ -12,6 +12,7 @@ import type { DriveSystem } from '../data/eskoData';
 import { useEskoStore } from '../context/EskoStoreContext';
 import MachineSpotlightModal from '../components/MachineSpotlightModal';
 import PageHero from '../components/PageHero';
+import VisitingCardSection from '../components/VisitingCardSection';
 import {
   ARCH_EASE,
   CurtainImage,
@@ -31,6 +32,7 @@ const SECTION_LINKS = [
   { id: 'shaft-architecture', num: '02', label: 'Shaft Components (12)' },
   { id: 'safety-systems', num: '03', label: 'Safety Systems' },
   { id: 'control-systems', num: '04', label: 'Control Systems' },
+  { id: 'visiting-card', num: '05', label: 'Visiting Card' },
 ];
 
 const SAFETY_FEATURES = [
@@ -202,7 +204,7 @@ export default function TechnologyPage({ onOpenEnquiry }: TechnologyPageProps) {
                 <tr className="bg-[#0B1F3B] text-white text-xs uppercase tracking-wider text-left">
                   <th className="py-3.5 px-5">Machine</th>
                   <th className="py-3.5 px-5">Architecture</th>
-                  <th className="py-3.5 px-5">Machine Room Needed?</th>
+                  <th className="py-3.5 px-5">Pit &amp; Machine Room</th>
                   <th className="py-3.5 px-5">Ideal Building Type</th>
                 </tr>
               </thead>
@@ -216,7 +218,7 @@ export default function TechnologyPage({ onOpenEnquiry }: TechnologyPageProps) {
                     <td className="py-4 px-5 font-semibold text-[#0B1F3B]">{d.name}</td>
                     <td className="py-4 px-5 text-slate-600">{d.specs[0]?.value || d.subtitle}</td>
                     <td className="py-4 px-5 font-semibold text-[#0B1F3B]">
-                      {i === 0 ? 'No — Fits Inside Shaft' : 'Yes — Overhead Room'}
+                      {i === 0 ? 'No Pit & No Machine Room (In-Shaft)' : 'Pit & Overhead Room'}
                     </td>
                     <td className="py-4 px-5 text-slate-700">{d.bestFor}</td>
                   </tr>
@@ -445,6 +447,13 @@ export default function TechnologyPage({ onOpenEnquiry }: TechnologyPageProps) {
           </Reveal>
         </div>
       </section>
+
+      {/* 05 — VISITING CARD */}
+      <VisitingCardSection
+        variant="light"
+        id="visiting-card"
+        eyebrow="05 · Official Business Card"
+      />
 
       {/* Centered Machine Spotlight Modal */}
       <MachineSpotlightModal

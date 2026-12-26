@@ -52,7 +52,6 @@ export const LIFT_PLANS: LiftPlan[] = [
     doors: 'Small vision auto doors',
     wallOpening: '900 × 2250',
     topFloor: '10 ft',
-    pit: '4 ft',
     liftIds: ['mrl'],
   },
   {
@@ -71,7 +70,6 @@ export const LIFT_PLANS: LiftPlan[] = [
     counterweightDbg: 850,
     balance: 'rear',
     machine: 'shaft',
-    wallOpening: '800 × 2300',
     liftIds: ['passenger', 'residential'],
   },
   {

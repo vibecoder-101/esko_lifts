@@ -4,6 +4,10 @@ import { useEskoStore } from '../context/EskoStoreContext';
 import EskoLogoVector from './EskoLogoVector';
 import { WhatsAppIcon } from './WhatsApp';
 import { useContact } from '../lib/contact';
+import {
+  VISITING_CARD_DOWNLOAD_NAME,
+  VISITING_CARD_SRC,
+} from './VisitingCardSection';
 
 interface FooterProps {
   onOpenEnquiry: () => void;
@@ -52,6 +56,14 @@ export default function Footer({ onOpenEnquiry }: FooterProps) {
             >
               <Download className="w-4 h-4" />
               <span>Catalogue PDF</span>
+            </a>
+            <a
+              href={VISITING_CARD_SRC}
+              download={VISITING_CARD_DOWNLOAD_NAME}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-md border border-white/20 hover:border-[#00B4FF]/60 hover:bg-white/5 text-slate-200 hover:text-white text-sm font-semibold transition-all"
+            >
+              <Download className="w-4 h-4 text-[#00B4FF]" />
+              <span>Visiting Card</span>
             </a>
           </div>
         </div>
