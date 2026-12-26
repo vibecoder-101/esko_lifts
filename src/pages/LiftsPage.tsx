@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Download } from 'lucide-react';
 import PageHero from '../components/PageHero';
+import { VisitingCardInlineControl } from '../components/VisitingCardSection';
 import { Reveal } from '../components/MotionPrimitives';
 import { useEskoStore } from '../context/EskoStoreContext';
 
@@ -52,14 +53,17 @@ export default function LiftsPage({ onOpenEnquiry }: LiftsPageProps) {
               </button>
             ))}
           </div>
-          <a
-            href={settings?.brochurePath || '/brochure/ESKO-Lifts-Catalogue.pdf'}
-            download="ESKO-Lifts-Catalogue.pdf"
-            className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white border border-slate-200 hover:border-[#1E5EFF] text-sm font-semibold text-[#0B1F3B] transition-all"
-          >
-            <Download className="w-4 h-4 text-[#1E5EFF]" />
-            <span>Download Catalogue (PDF)</span>
-          </a>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href={settings?.brochurePath || '/brochure/ESKO-Lifts-Catalogue.pdf'}
+              download="ESKO-Lifts-Catalogue.pdf"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-slate-200 hover:border-[#1E5EFF] text-sm font-semibold text-[#0B1F3B] transition-all"
+            >
+              <Download className="w-4 h-4 text-[#1E5EFF]" />
+              <span>Download Catalogue (PDF)</span>
+            </a>
+            <VisitingCardInlineControl tone="light" shape="pill" />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">

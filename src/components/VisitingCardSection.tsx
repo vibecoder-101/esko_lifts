@@ -413,4 +413,84 @@ export function VisitingCardStrip({ className = '' }: VisitingCardStripProps) {
   );
 }
 
+export interface VisitingCardInlineControlProps {
+  tone?: 'light' | 'dark';
+  shape?: 'rect' | 'pill';
+  /** Button label text. */
+  label?: string;
+  className?: string;
+}
+
+/**
+ * Compact clickable visiting card mini-preview paired with a direct PNG download button.
+ * Designed to sit directly beside "Download Catalogue PDF" / "Download Brochure" controls.
+ */
+export function VisitingCardInlineControl({
+  tone = 'light',
+  shape = 'rect',
+  label = 'Download Visiting Card',
+  className = '',
+}: VisitingCardInlineControlProps) {
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const isDark = tone === 'dark';
+  const isPill = shape === 'pill';
+
+  return (
+    <>
+      <div
+        className={`inline-flex items-center gap-2.5 shrink-0 border transition-colors ${
+          isPill ? 'rounded-full py-[3px] pl-2.5 pr-4' : 'rounded-md p-[3px] pr-3.5'
+        } ${
+          isDark
+            ? 'bg-white/[0.06] border-white/20 hover:border-[#00B4FF]/60'
+            : 'bg-white border-slate-200 hover:border-[#1E5EFF]/50 shadow-sm'
+        } ${className}`}
+      >
+        <button
+          type="button"
+          onClick={() => setLightboxOpen(true)}
+          aria-label="Preview ESKO LIFTS visiting card in full size"
+          title="Click to inspect & scan QR code"
+          className={`group relative w-[64px] shrink-0 overflow-hidden bg-white border cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5EFF] ${
+            isPill ? 'rounded-[3px]' : 'rounded-[4px]'
+          } ${isDark ? 'border-white/25' : 'border-[#0B1F3B]/15'}`}
+        >
+          <img
+            src={VISITING_CARD_SRC}
+            alt={VISITING_CARD_ALT}
+            width={1659}
+            height={948}
+            className="block w-full h-auto aspect-[1659/948] object-contain"
+          />
+          <span className="absolute inset-0 bg-[#0B1F3B]/0 group-hover:bg-[#0B1F3B]/35 transition-colors flex items-center justify-center">
+            <Maximize2 className="w-3.5 h-3.5 text-white drop-shadow opacity-0 group-hover:opacity-100 transition-opacity" />
+          </span>
+        </button>
+
+        <span
+          aria-hidden="true"
+          className={`h-5 w-px shrink-0 ${isDark ? 'bg-white/15' : 'bg-slate-200'}`}
+        />
+
+        <a
+          href={VISITING_CARD_SRC}
+          download={VISITING_CARD_DOWNLOAD_NAME}
+          className={`inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
+            isDark
+              ? 'text-slate-100 hover:text-[#00B4FF]'
+              : 'text-[#0B1F3B] hover:text-[#1E5EFF]'
+          }`}
+        >
+          <Download
+            className={`w-4 h-4 shrink-0 ${isDark ? 'text-[#00B4FF]' : 'text-[#1E5EFF]'}`}
+          />
+          <span>{label}</span>
+        </a>
+      </div>
+
+      <VisitingCardLightbox isOpen={lightboxOpen} onClose={() => setLightboxOpen(false)} />
+    </>
+  );
+}
+
 export default VisitingCardSection;

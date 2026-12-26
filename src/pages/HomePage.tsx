@@ -27,7 +27,9 @@ import {
   VideoShowcaseSection,
 } from '../components/ReviewsAndVideosSections';
 import LiftRideSection from '../components/LiftRideSection';
-import VisitingCardSection from '../components/VisitingCardSection';
+import VisitingCardSection, {
+  VisitingCardInlineControl,
+} from '../components/VisitingCardSection';
 import { useEskoStore } from '../context/EskoStoreContext';
 import { useIntroRevealed } from '../context/IntroContext';
 import { useMediaQuery } from '../lib/useMediaQuery';
@@ -661,7 +663,7 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
               <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
                 From precision shaft engineering and Italian-grade traction drives to bespoke stainless steel and panoramic glass cabins, ESKO LIFTS delivers end-to-end vertical mobility across Hyderabad, Anantapur, and Kurnool.
               </p>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => {
                     setStoryOpen(false);
@@ -679,6 +681,7 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
                 >
                   Download Catalogue PDF
                 </a>
+                <VisitingCardInlineControl tone="dark" />
               </div>
             </motion.div>
           </motion.div>

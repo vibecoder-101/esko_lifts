@@ -4,10 +4,7 @@ import { useEskoStore } from '../context/EskoStoreContext';
 import EskoLogoVector from './EskoLogoVector';
 import { WhatsAppIcon } from './WhatsApp';
 import { useContact } from '../lib/contact';
-import {
-  VISITING_CARD_DOWNLOAD_NAME,
-  VISITING_CARD_SRC,
-} from './VisitingCardSection';
+import { VisitingCardInlineControl } from './VisitingCardSection';
 
 interface FooterProps {
   onOpenEnquiry: () => void;
@@ -29,7 +26,7 @@ export default function Footer({ onOpenEnquiry }: FooterProps) {
 
       {/* Top CTA Strip */}
       <div className="border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6">
           <div>
             <p className="text-[#00B4FF] text-xs font-semibold uppercase tracking-[0.2em] mb-2">
               Ready to elevate your space?
@@ -57,14 +54,7 @@ export default function Footer({ onOpenEnquiry }: FooterProps) {
               <Download className="w-4 h-4" />
               <span>Catalogue PDF</span>
             </a>
-            <a
-              href={VISITING_CARD_SRC}
-              download={VISITING_CARD_DOWNLOAD_NAME}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-md border border-white/20 hover:border-[#00B4FF]/60 hover:bg-white/5 text-slate-200 hover:text-white text-sm font-semibold transition-all"
-            >
-              <Download className="w-4 h-4 text-[#00B4FF]" />
-              <span>Visiting Card</span>
-            </a>
+            <VisitingCardInlineControl tone="dark" />
           </div>
         </div>
       </div>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Download, Info, Ruler } from 'lucide-react';
 import { LiftPlansExplorer } from '../components/LiftPlans';
+import { VisitingCardInlineControl } from '../components/VisitingCardSection';
 import { useEskoStore } from '../context/EskoStoreContext';
 import { isOfferedSize, KG_PER_PERSON } from '../data/capacity';
 import { DOOR_SHAFT_SIZES } from '../data/liftPlans';
@@ -30,7 +31,7 @@ export default function SpecificationsPage({ onOpenEnquiry }: SpecificationsPage
     <div className="bg-[#FAFBFD] min-h-screen pt-20">
       {/* Blueprint Header — matches mockup "Technical Specifications" */}
       <section className="relative bg-[#F5F7FA] blueprint-grid border-b border-slate-200 py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col xl:flex-row xl:items-end justify-between gap-6">
           <div>
             <p className="text-xs text-slate-500 mb-3">
               <Link to="/" className="hover:text-[#1E5EFF]">Home</Link> <span className="mx-1.5">/</span>{' '}
@@ -43,14 +44,17 @@ export default function SpecificationsPage({ onOpenEnquiry }: SpecificationsPage
               Detailed dimensions, capacities, pit depths, overhead clearances, and official machine room plans for ESKO Passenger Elevators. All measurements are in millimeters (mm).
             </p>
           </div>
-          <a
-            href={settings?.brochurePath || '/brochure/ESKO-Lifts-Catalogue.pdf'}
-            download="ESKO-Lifts-Catalogue.pdf"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[#1E5EFF] hover:bg-[#1449D6] text-white text-sm font-semibold shadow-[0_8px_24px_-4px_rgba(30,94,255,0.45)] transition-all shrink-0 self-start lg:self-auto"
-          >
-            <Download className="w-4 h-4" />
-            <span>Download Catalogue (PDF)</span>
-          </a>
+          <div className="flex flex-wrap items-center gap-3 shrink-0 self-start xl:self-auto">
+            <a
+              href={settings?.brochurePath || '/brochure/ESKO-Lifts-Catalogue.pdf'}
+              download="ESKO-Lifts-Catalogue.pdf"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[#1E5EFF] hover:bg-[#1449D6] text-white text-sm font-semibold shadow-[0_8px_24px_-4px_rgba(30,94,255,0.45)] transition-all shrink-0"
+            >
+              <Download className="w-4 h-4" />
+              <span>Download Catalogue (PDF)</span>
+            </a>
+            <VisitingCardInlineControl tone="light" />
+          </div>
         </div>
       </section>
 

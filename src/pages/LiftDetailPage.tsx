@@ -11,6 +11,7 @@ import {
   Waves,
 } from 'lucide-react';
 import { LiftPlanCard } from '../components/LiftPlans';
+import { VisitingCardInlineControl } from '../components/VisitingCardSection';
 import { DoorReveal, Reveal } from '../components/MotionPrimitives';
 import { isOfferedSize } from '../data/capacity';
 import { planForLift } from '../data/liftPlans';
@@ -76,7 +77,7 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
                 {lift.tagline}
               </p>
 
-              <div className="flex flex-wrap gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button
                   onClick={() => onOpenEnquiry(lift.name)}
                   className="inline-flex items-center gap-2 px-7 py-3 rounded-md bg-[#1E5EFF] hover:bg-[#1449D6] text-white text-sm font-semibold shadow-[0_8px_24px_-4px_rgba(30,94,255,0.45)] transition-all cursor-pointer"
@@ -92,6 +93,7 @@ export default function LiftDetailPage({ onOpenEnquiry }: LiftDetailPageProps) {
                   <Download className="w-4 h-4" />
                   <span>Download Brochure</span>
                 </a>
+                <VisitingCardInlineControl tone="light" />
               </div>
             </Reveal>
 
