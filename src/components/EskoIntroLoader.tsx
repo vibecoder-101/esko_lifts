@@ -13,23 +13,18 @@ interface EskoIntroLoaderProps {
 }
 
 const LOGO_WIDTH = 1133;
-/** The one x where a cut touches no glyph: "ESKO / Practical and" | "LIFTS / stylish lifts" */
-const SEAM_X = 580.5;
 
 const ASSEMBLED_MS = 2250;
 const MAX_DATA_WAIT_MS = 1500;
-const REVEAL_AFTER_OPEN_MS = 320;
-const DOOR_MS = 1150;
+const REVEAL_AFTER_OPEN_MS = 180;
+const EXIT_MS = 850;
 
 const subpaths = (d: string) => d.match(/M[^Z]+Z/g) ?? [];
-const startX = (d: string) => Number(d.slice(1).split(',')[0]);
 
 // The "O" is two sub-paths (outline + counter); "FT" is a single joined shape.
 const [E = '', S = '', K = '', ...O] = subpaths(LOGO_PATHS.esko);
 const [FT = '', LAST_S = ''] = subpaths(LOGO_PATHS.fts);
-const TAGLINE = subpaths(LOGO_PATHS.tagline);
-const TAGLINE_LEFT = TAGLINE.filter((d) => startX(d) < SEAM_X).join('');
-const TAGLINE_RIGHT = TAGLINE.filter((d) => startX(d) >= SEAM_X).join('');
+const TAGLINE = LOGO_PATHS.tagline;
 
 const vars = (values: Record<`--${string}`, string | number>) => values as CSSProperties;
 
@@ -53,8 +48,9 @@ function Rise({ d, fill, delay, from = 262, slow = false }: {
 }
 
 /**
- * Opening sequence built only from the client's own logo artwork. The logo is
- * assembled across two closed lift doors, which then part to reveal the page.
+ * Opening sequence built only from the client's own logo artwork. The logo
+ * assembles on a single seamless white canvas, which then fades out smoothly
+ * to reveal the page with no center seam or split line.
  */
 export default function EskoIntroLoader({ onReveal, onComplete }: EskoIntroLoaderProps) {
   const { loading } = useEskoStore();
@@ -100,7 +96,7 @@ export default function EskoIntroLoader({ onReveal, onComplete }: EskoIntroLoade
     );
     const doneTimer = setTimeout(
       () => callbacks.current.onComplete(),
-      reducedMotion ? 320 : DOOR_MS + 50
+      reducedMotion ? 320 : EXIT_MS + 40
     );
     return () => {
       clearTimeout(revealTimer);
@@ -120,75 +116,51 @@ export default function EskoIntroLoader({ onReveal, onComplete }: EskoIntroLoade
   return (
     <div
       className={`esko-intro ${opening ? 'is-opening' : ''}`}
-      style={vars({ '--seam': SEAM_X / LOGO_WIDTH, '--travel': `${travel}px` })}
+      style={vars({ '--travel': `${travel}px` })}
       onClick={skip}
       aria-hidden="true"
     >
-      <div className="esko-intro__scrim" />
-
-      <div className="esko-intro__door esko-intro__door--left">
-        <svg viewBox={LOGO_VIEWBOX} className="esko-intro__logo">
-          <defs>
-            <clipPath id="intro-word-left">
-              <rect x="0" y="96" width={SEAM_X} height="253" />
-            </clipPath>
-            <clipPath id="intro-tag-left">
-              <rect x="0" y="368" width={SEAM_X} height="116" />
-            </clipPath>
-          </defs>
-          <g clipPath="url(#intro-word-left)">
-            <Rise d={O.join('')} fill={LOGO_COLORS.eskoBlue} delay={950} />
-            <Rise d={K} fill={LOGO_COLORS.eskoBlue} delay={1010} />
-            <Rise d={S} fill={LOGO_COLORS.eskoBlue} delay={1070} />
-            <Rise d={E} fill={LOGO_COLORS.eskoBlue} delay={1130} />
-          </g>
-          <g clipPath="url(#intro-tag-left)">
-            <Rise d={TAGLINE_LEFT} fill={LOGO_COLORS.black} delay={1420} from={120} />
-          </g>
-        </svg>
-      </div>
-
-      <div className="esko-intro__door esko-intro__door--right">
-        <span className="esko-intro__gap esko-intro__gap--top" />
-        <span className="esko-intro__gap esko-intro__gap--bottom" />
-        <svg viewBox={LOGO_VIEWBOX} className="esko-intro__logo">
-          <defs>
-            <clipPath id="intro-word-right">
-              <rect x={SEAM_X} y="96" width={LOGO_WIDTH - SEAM_X} height="253" />
-            </clipPath>
-            <clipPath id="intro-tag-right">
-              <rect x={SEAM_X} y="368" width={LOGO_WIDTH - SEAM_X} height="116" />
-            </clipPath>
-          </defs>
-          <line
-            className="esko-intro__rail"
-            x1="655"
-            x2="655"
-            y1={244 - travel}
-            y2={244 + travel}
+      <svg viewBox={LOGO_VIEWBOX} className="esko-intro__logo">
+        <defs>
+          <clipPath id="intro-word-clip">
+            <rect x="0" y="96" width={LOGO_WIDTH} height="253" />
+          </clipPath>
+          <clipPath id="intro-tag-clip">
+            <rect x="0" y="368" width={LOGO_WIDTH} height="116" />
+          </clipPath>
+        </defs>
+        <line
+          className="esko-intro__rail"
+          x1="655"
+          x2="655"
+          y1={244 - travel}
+          y2={244 + travel}
+        />
+        <g clipPath="url(#intro-word-clip)">
+          <Rise d={O.join('')} fill={LOGO_COLORS.eskoBlue} delay={950} />
+          <Rise d={K} fill={LOGO_COLORS.eskoBlue} delay={1010} />
+          <Rise d={S} fill={LOGO_COLORS.eskoBlue} delay={1070} />
+          <Rise d={E} fill={LOGO_COLORS.eskoBlue} delay={1130} />
+          <Rise d={LOGO_PATHS.letterL} fill={LOGO_COLORS.black} delay={880} />
+          <Rise d={FT} fill={LOGO_COLORS.black} delay={910} />
+          <Rise d={LAST_S} fill={LOGO_COLORS.black} delay={970} />
+          <Rise d={LOGO_PATHS.greenArrow} fill={LOGO_COLORS.greenArrow} delay={960} slow />
+          <Rise
+            d={LOGO_PATHS.redArrow}
+            fill={LOGO_COLORS.redArrow}
+            delay={960}
+            from={-262}
+            slow
           />
-          <g clipPath="url(#intro-word-right)">
-            <Rise d={LOGO_PATHS.letterL} fill={LOGO_COLORS.black} delay={880} />
-            <Rise d={FT} fill={LOGO_COLORS.black} delay={910} />
-            <Rise d={LAST_S} fill={LOGO_COLORS.black} delay={970} />
-            <Rise d={LOGO_PATHS.greenArrow} fill={LOGO_COLORS.greenArrow} delay={960} slow />
-            <Rise
-              d={LOGO_PATHS.redArrow}
-              fill={LOGO_COLORS.redArrow}
-              delay={960}
-              from={-262}
-              slow
-            />
-          </g>
-          <g className="esko-intro__car">
-            <path d={LOGO_PATHS.spireBlack} fill={LOGO_COLORS.black} fillRule="evenodd" />
-            <path d={LOGO_PATHS.spireRed} fill={LOGO_COLORS.spireRed} fillRule="evenodd" />
-          </g>
-          <g clipPath="url(#intro-tag-right)">
-            <Rise d={TAGLINE_RIGHT} fill={LOGO_COLORS.black} delay={1420} from={120} />
-          </g>
-        </svg>
-      </div>
+        </g>
+        <g className="esko-intro__car">
+          <path d={LOGO_PATHS.spireBlack} fill={LOGO_COLORS.black} fillRule="evenodd" />
+          <path d={LOGO_PATHS.spireRed} fill={LOGO_COLORS.spireRed} fillRule="evenodd" />
+        </g>
+        <g clipPath="url(#intro-tag-clip)">
+          <Rise d={TAGLINE} fill={LOGO_COLORS.black} delay={1420} from={120} />
+        </g>
+      </svg>
     </div>
   );
 }

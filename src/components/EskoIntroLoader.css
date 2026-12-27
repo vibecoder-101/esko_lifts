@@ -5,73 +5,39 @@
  *    880  letters rise into place, spreading outward from the "I"
  *    960  green / red arrows pass each other like car and counterweight
  *   1420  tagline rises
- *   1750  light shows through the door gap
- *   2250  doors part (EskoIntroLoader.tsx adds .is-opening)
+ *   2250  seamless stage fades out to reveal the page (EskoIntroLoader.tsx adds .is-opening)
  */
 .esko-intro {
   --logo-w: min(84vw, 660px);
   --arrive: cubic-bezier(0.16, 1, 0.3, 1);
   --travel-ease: cubic-bezier(0.5, 0, 0.1, 1);
-  --door-ease: cubic-bezier(0.72, 0, 0.16, 1);
-  --door-time: 1150ms;
+  --exit-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --exit-time: 850ms;
   position: fixed;
   inset: 0;
   z-index: 200;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
   cursor: pointer;
   user-select: none;
+  will-change: opacity, transform;
 }
 .esko-intro.is-opening {
   pointer-events: none;
+  animation: intro-fade-out var(--exit-time) var(--exit-ease) both;
 }
 
-.esko-intro__scrim {
-  position: absolute;
-  inset: 0;
-  background: #061224;
-}
-.is-opening .esko-intro__scrim {
-  animation: intro-fade-out var(--door-time) ease-out both;
-}
-
-.esko-intro__door {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  overflow: hidden;
-  background: #fff;
-  will-change: transform;
-}
-/* 1px overlap: on odd viewport widths two exact halves leave a hairline gap */
-.esko-intro__door--left {
-  left: 0;
-  width: calc(50% + 1px);
-}
-.esko-intro__door--right {
-  right: 0;
-}
-.is-opening .esko-intro__door--left {
-  animation: intro-door-left var(--door-time) var(--door-ease) both;
-}
-.is-opening .esko-intro__door--right {
-  animation: intro-door-right var(--door-time) var(--door-ease) both;
-}
-
-/* Both doors draw the same lockup, aligned so --seam sits on the door gap. */
 .esko-intro__logo {
-  position: absolute;
-  top: 50%;
   width: var(--logo-w);
   height: auto;
   overflow: visible;
-  transform: translate(calc(var(--seam) * -100%), -50%);
+  will-change: transform;
 }
-.esko-intro__door--left .esko-intro__logo {
-  left: calc(100% - 1px);
-}
-.esko-intro__door--right .esko-intro__logo {
-  left: 0;
+.is-opening .esko-intro__logo {
+  animation: intro-logo-exit var(--exit-time) var(--exit-ease) both;
 }
 
 .esko-intro__rail {
@@ -93,25 +59,6 @@
   animation-duration: 980ms;
 }
 
-/* Light through the door gap: grows in from the top and bottom edges and stops
-   short of the lockup so nothing is struck through. */
-.esko-intro__gap {
-  position: absolute;
-  left: 0;
-  width: 1px;
-  height: calc(50% - var(--logo-w) * 0.215 - 28px);
-  background: #b9c4d2;
-  animation: intro-gap 520ms var(--arrive) 1750ms both;
-}
-.esko-intro__gap--top {
-  top: 0;
-  transform-origin: top;
-}
-.esko-intro__gap--bottom {
-  bottom: 0;
-  transform-origin: bottom;
-}
-
 @keyframes intro-rail-draw {
   from { transform: scaleY(0); transform-origin: bottom; }
   to { transform: scaleY(1); transform-origin: bottom; }
@@ -128,35 +75,27 @@
   from { transform: translateY(var(--from)); }
   to { transform: translateY(0); }
 }
-@keyframes intro-gap {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
-}
-@keyframes intro-door-left {
-  to { transform: translateX(-100%); }
-}
-@keyframes intro-door-right {
-  to { transform: translateX(100%); }
+@keyframes intro-logo-exit {
+  from { transform: scale(1); }
+  to { transform: scale(1.03); }
 }
 @keyframes intro-fade-out {
+  from { opacity: 1; }
   to { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .esko-intro__rail,
-  .esko-intro__gap {
+  .esko-intro__rail {
     display: none;
   }
   .esko-intro__car,
   .esko-intro__rise {
     animation: none;
   }
-  .is-opening .esko-intro__scrim {
-    animation: none;
-    opacity: 0;
-  }
-  .is-opening .esko-intro__door--left,
-  .is-opening .esko-intro__door--right {
+  .esko-intro.is-opening {
     animation: intro-fade-out 300ms linear both;
+  }
+  .is-opening .esko-intro__logo {
+    animation: none;
   }
 }
