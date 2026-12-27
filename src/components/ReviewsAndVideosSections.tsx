@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react';
-import { MapPin, Play, Quote, Star } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useReducedMotion } from 'framer-motion';
+import { MapPin, Maximize2, Play, Quote, Star } from 'lucide-react';
 import {
   getYoutubeThumb,
   parseVideoUrl,
@@ -112,8 +113,12 @@ interface VideoCardProps {
   video: VideoItem;
   isDark: boolean;
   isPortrait: boolean;
-  /** Media frame mode: 'portrait' (4:5), 'landscape' (16:9), 'fill-split' (stretches to match sibling card on lg). */
-  frameMode: 'portrait' | 'landscape' | 'fill-split';
+  /** Media frame mode: 'portrait' (4:5), 'reel4' (3:4 for 4-up grid), 'landscape' (16:9), 'fill-split' (stretches to match sibling card on lg). */
+  frameMode: 'portrait' | 'reel4' | 'landscape' | 'fill-split';
+  /** Enables smooth muted looping inline preview playback (used on Home Installations). */
+  autoPlayInline?: boolean;
+  /** Temporarily pauses inline playback (e.g. while the lightbox modal is open). */
+  paused?: boolean;
   onOrientationDetected: (id: string, isVertical: boolean) => void;
   onSelect: (video: VideoItem) => void;
 }
@@ -123,15 +128,53 @@ function VideoCard({
   isDark,
   isPortrait,
   frameMode,
+  autoPlayInline = false,
+  paused = false,
   onOrientationDetected,
   onSelect,
 }: VideoCardProps) {
   const thumb =
     video.thumbnail || getYoutubeThumb(video.url) || '/images/hero-seamless.jpg';
+  const reducedMotion = useReducedMotion();
+  const isDirect = parseVideoUrl(video.url).type === 'direct';
+  const shouldAutoPlay = autoPlayInline && isDirect && !reducedMotion;
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [inView, setInView] = useState(false);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!shouldAutoPlay || !el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: '360px 0px', threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldAutoPlay]);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!shouldAutoPlay || !el) return;
+    const resume = () => {
+      if (inView && !paused && !document.hidden) {
+        el.play().catch(() => {});
+      }
+    };
+    if (inView && !paused) {
+      resume();
+    } else {
+      el.pause();
+    }
+    document.addEventListener('visibilitychange', resume);
+    return () => document.removeEventListener('visibilitychange', resume);
+  }, [shouldAutoPlay, inView, paused]);
 
   const mediaBoxClass =
     frameMode === 'fill-split'
       ? 'relative aspect-[4/5] lg:aspect-auto lg:flex-1 lg:min-h-[380px] overflow-hidden bg-[#061224]'
+      : frameMode === 'reel4'
+      ? 'relative aspect-[3/4] overflow-hidden bg-[#061224]'
       : frameMode === 'portrait'
       ? 'relative aspect-[4/5] overflow-hidden bg-[#061224]'
       : 'relative aspect-video overflow-hidden bg-[#061224]';
@@ -185,7 +228,28 @@ function VideoCard({
           />
         )}
 
-        <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#061224]/78 via-[#061224]/18 to-transparent pointer-events-none" />
+        {shouldAutoPlay && (
+          <video
+            ref={videoRef}
+            src={video.url}
+            poster={thumb}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            onCanPlay={() => {
+              if (inView && !paused) videoRef.current?.play().catch(() => {});
+            }}
+            onPlaying={() => setPlaying(true)}
+            className={`absolute inset-0 z-[5] w-full h-full object-cover object-center pointer-events-none will-change-opacity [transform:translateZ(0)] transition-opacity duration-700 ease-out ${
+              playing ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        )}
+
+        <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#061224]/75 via-transparent to-[#061224]/18 pointer-events-none" />
 
         {isPortrait && (
           <span className="absolute top-3.5 left-3.5 z-20 px-2.5 py-1 rounded-full bg-[#061224]/72 backdrop-blur-sm border border-white/15 text-[10px] font-bold uppercase tracking-[0.16em] text-white/90">
@@ -199,14 +263,21 @@ function VideoCard({
           </span>
         )}
 
-        <span className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
-          <span className="w-14 h-14 rounded-full bg-white/95 group-hover:bg-[#1E5EFF] text-[#0B1F3B] group-hover:text-white flex items-center justify-center shadow-[0_14px_34px_-8px_rgba(6,18,36,0.65)] transition-all duration-300 group-hover:scale-110">
-            <Play className="w-5 h-5 fill-current ml-0.5" />
+        {playing ? (
+          <span className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#061224]/78 backdrop-blur-sm border border-white/15 text-[11px] font-medium text-white opacity-85 group-hover:opacity-100 group-hover:bg-[#1E5EFF] group-hover:border-[#1E5EFF] transition-all duration-300 pointer-events-none">
+            <Maximize2 className="w-3 h-3" />
+            <span>Expand</span>
           </span>
-        </span>
+        ) : (
+          <span className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+            <span className="w-14 h-14 rounded-full bg-white/95 group-hover:bg-[#1E5EFF] text-[#0B1F3B] group-hover:text-white flex items-center justify-center shadow-[0_14px_34px_-8px_rgba(6,18,36,0.65)] transition-all duration-300 group-hover:scale-110">
+              <Play className="w-5 h-5 fill-current ml-0.5" />
+            </span>
+          </span>
+        )}
       </div>
 
-      <div className="p-5 sm:p-6 flex flex-col flex-1 gap-2 shrink-0">
+      <div className={`${frameMode === 'reel4' ? 'p-5 xl:p-6' : 'p-5 sm:p-6'} flex flex-col flex-1 gap-2 shrink-0`}>
         <p
           className={`text-[10px] font-bold uppercase tracking-[0.18em] ${
             isDark ? 'text-[#00B4FF]' : 'text-[#1E5EFF]'
@@ -215,7 +286,7 @@ function VideoCard({
           {video.category}
         </p>
         <h3
-          className={`text-lg font-semibold leading-snug transition-colors ${
+          className={`${frameMode === 'reel4' ? 'text-base sm:text-[17px]' : 'text-lg'} font-semibold leading-snug transition-colors ${
             isDark
               ? 'text-white group-hover:text-[#E2F1FF]'
               : 'text-[#0B1F3B] group-hover:text-[#1E5EFF]'
@@ -291,9 +362,11 @@ export function SectionVideosBand({
   const isPortraitVideo = (v: VideoItem) =>
     orientations[v.id] ?? parseVideoUrl(v.url).vertical;
 
+  const isShowcase = placement === 'showcase';
   const portraitCount = visibleVideos.filter(isPortraitVideo).length;
   const landscapeCount = visibleVideos.length - portraitCount;
   const allPortrait = portraitCount === visibleVideos.length;
+  const isFourUpPortrait = allPortrait && visibleVideos.length >= 4;
   const isMixedPair =
     visibleVideos.length === 2 && portraitCount === 1 && landscapeCount === 1;
 
@@ -519,8 +592,31 @@ export function SectionVideosBand({
         </div>
       </>
     );
+  } else if (isFourUpPortrait) {
+    // 4+ portrait Reels — spacious 4-column desktop showcase playing continuously side by side
+    layout = (
+      <>
+        {headerBlock}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 xl:gap-8 items-stretch">
+          {visibleVideos.map((video, idx) => (
+            <Reveal key={video.id} delay={(idx % 4) * 0.05} className="h-full">
+              <VideoCard
+                video={video}
+                isDark={isDark}
+                isPortrait
+                frameMode="reel4"
+                autoPlayInline={isShowcase}
+                paused={Boolean(activeVideo)}
+                onOrientationDetected={handleOrientation}
+                onSelect={setActiveVideo}
+              />
+            </Reveal>
+          ))}
+        </div>
+      </>
+    );
   } else if (allPortrait) {
-    // 3+ portrait Reels — crisp vertical gallery grid
+    // 3 portrait Reels — crisp vertical gallery grid
     layout = (
       <>
         {headerBlock}
@@ -532,6 +628,8 @@ export function SectionVideosBand({
                 isDark={isDark}
                 isPortrait
                 frameMode="portrait"
+                autoPlayInline={isShowcase}
+                paused={Boolean(activeVideo)}
                 onOrientationDetected={handleOrientation}
                 onSelect={setActiveVideo}
               />
@@ -557,6 +655,8 @@ export function SectionVideosBand({
                 isDark={isDark}
                 isPortrait={isPortraitVideo(video)}
                 frameMode="landscape"
+                autoPlayInline={isShowcase}
+                paused={Boolean(activeVideo)}
                 onOrientationDetected={handleOrientation}
                 onSelect={setActiveVideo}
               />
@@ -576,7 +676,9 @@ export function SectionVideosBand({
       ) : (
         <section
           id={id}
-          className={`w-full py-20 lg:py-24 relative overflow-hidden ${bandClass}`}
+          className={`w-full scroll-mt-20 relative overflow-hidden ${
+            isFourUpPortrait ? 'py-24 lg:py-32' : 'py-20 lg:py-24'
+          } ${bandClass}`}
         >
           {isDark && (
             <div
@@ -584,7 +686,15 @@ export function SectionVideosBand({
               className="absolute inset-0 blueprint-grid opacity-12 pointer-events-none"
             />
           )}
-          <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8">{layout}</div>
+          <div
+            className={`relative z-10 mx-auto ${
+              isFourUpPortrait
+                ? 'max-w-[1520px] px-6 sm:px-10 lg:px-12'
+                : 'max-w-7xl px-5 sm:px-8'
+            }`}
+          >
+            {layout}
+          </div>
         </section>
       )}
 
