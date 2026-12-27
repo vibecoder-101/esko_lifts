@@ -59,7 +59,7 @@ export default function VideoLightboxModal({
             onClick={(e) => e.stopPropagation()}
             className={`w-full ${
               isVertical ? 'max-w-md' : 'max-w-4xl'
-            } max-h-[94vh] flex flex-col bg-[#0B1F3B] rounded-2xl overflow-hidden shadow-2xl border border-white/12 transition-[max-width] duration-300`}
+            } max-h-[92vh] flex flex-col bg-[#0B1F3B] rounded-2xl overflow-hidden shadow-2xl border border-white/12 transition-[max-width] duration-300`}
           >
             {/* Header */}
             <div className="px-5 sm:px-6 py-4 flex items-center justify-between gap-4 border-b border-white/10 shrink-0">
@@ -81,10 +81,10 @@ export default function VideoLightboxModal({
               </button>
             </div>
 
-            {/* Player Stage */}
+            {/* Player Stage — yields height cleanly so header & footer never clip */}
             <div
-              className={`relative bg-black shrink-0 ${
-                isVertical ? 'h-[66vh] sm:h-[70vh] max-h-[680px] w-full' : 'aspect-video w-full'
+              className={`relative bg-black shrink min-h-0 w-full flex items-center justify-center overflow-hidden ${
+                isVertical ? 'h-[62vh] max-h-[680px]' : 'aspect-video max-h-[70vh]'
               }`}
             >
               {parsed.type === 'direct' ? (
@@ -117,18 +117,28 @@ export default function VideoLightboxModal({
               )}
             </div>
 
-            {/* Details Footer */}
-            <div className="px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#07152B] overflow-y-auto">
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
-                {video.description}
-              </p>
-              {video.location && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#00B4FF] shrink-0">
-                  <MapPin className="w-3.5 h-3.5" />
-                  <span>{video.location}</span>
-                </span>
-              )}
-            </div>
+            {/* Details Footer — never clips or spawns a nested scrollbar */}
+            {(video.description || video.location) && (
+              <div
+                className={`px-5 sm:px-6 py-4 bg-[#07152B] border-t border-white/10 shrink-0 flex gap-2.5 ${
+                  isVertical
+                    ? 'flex-col items-start'
+                    : 'flex-col sm:flex-row sm:items-center justify-between gap-3'
+                }`}
+              >
+                {video.description && (
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
+                    {video.description}
+                  </p>
+                )}
+                {video.location && (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#00B4FF] shrink-0">
+                    <MapPin className="w-3.5 h-3.5" />
+                    <span>{video.location}</span>
+                  </span>
+                )}
+              </div>
+            )}
           </motion.div>
         </motion.div>
       )}
