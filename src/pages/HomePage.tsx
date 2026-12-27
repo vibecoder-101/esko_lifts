@@ -559,15 +559,19 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
                   onClick={() => setSpotlightDrive(drive)}
                   className="group text-left w-full rounded-2xl bg-[#F3F5F8] border border-slate-200/70 hover:border-[#1E5EFF] p-6 flex flex-col h-full transition-all duration-300 hover:shadow-[0_24px_48px_-18px_rgba(11,31,59,0.18)] cursor-pointer"
                 >
-                  <div className="relative h-52 rounded-xl bg-white flex items-center justify-center p-4 mb-6 overflow-hidden">
-                    <span className="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-[0.14em] text-[#0B1F3B]/70">
-                      {drive.badge}
-                    </span>
-                    <img
-                      src={drive.image}
-                      alt={drive.name}
-                      className="max-h-full w-auto object-contain transition-transform duration-500 group-hover:scale-105"
-                    />
+                  <div className="h-56 rounded-xl bg-white flex flex-col mb-6 overflow-hidden">
+                    <div className="px-4 pt-3 pb-1 shrink-0">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#0B1F3B]/70">
+                        {drive.badge}
+                      </span>
+                    </div>
+                    <div className="flex-1 min-h-0 flex items-center justify-center px-4 pb-4 overflow-hidden">
+                      <img
+                        src={drive.image}
+                        alt={drive.name}
+                        className="max-h-full w-auto object-contain transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
                   </div>
                   <h3 className="text-xl font-semibold text-[#0B1F3B] group-hover:text-[#1E5EFF] transition-colors">
                     {drive.name}

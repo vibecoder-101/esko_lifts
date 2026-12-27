@@ -50,7 +50,6 @@ export const LIFT_PLANS: LiftPlan[] = [
     balance: 'rear',
     machine: 'shaft',
     doors: 'Small vision auto doors',
-    wallOpening: '900 × 2250',
     topFloor: '10 ft',
     liftIds: ['mrl'],
   },

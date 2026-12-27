@@ -154,18 +154,22 @@ export default function TechnologyPage({ onOpenEnquiry }: TechnologyPageProps) {
                 onClick={() => setSpotlightDrive(drive)}
                 className="group text-left w-full rounded-2xl bg-[#F3F5F8] border border-slate-200/80 hover:border-[#1E5EFF] p-6 sm:p-7 flex flex-col h-full transition-all duration-300 hover:shadow-[0_24px_50px_-16px_rgba(11,31,59,0.2)] cursor-pointer"
               >
-                <div className="relative h-56 rounded-xl bg-white flex items-center justify-center p-5 mb-6 overflow-hidden">
-                  <span className="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-[0.14em] text-[#1E5EFF]">
-                    0{idx + 1} · {drive.badge}
-                  </span>
-                  <span className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#F3F5F8] group-hover:bg-[#1E5EFF] text-[#0B1F3B] group-hover:text-white flex items-center justify-center transition-colors">
-                    <Maximize2 className="w-3.5 h-3.5" />
-                  </span>
-                  <img
-                    src={drive.image}
-                    alt={drive.name}
-                    className="max-h-full w-auto object-contain transition-transform duration-500 group-hover:scale-105"
-                  />
+                <div className="h-64 shrink-0 rounded-xl bg-white flex flex-col p-3.5 sm:p-4 mb-6 overflow-hidden">
+                  <div className="flex items-center justify-between gap-3 shrink-0 pb-2">
+                    <span className="min-w-0 text-[10px] font-bold uppercase tracking-[0.14em] leading-tight text-[#1E5EFF]">
+                      0{idx + 1} · {drive.badge}
+                    </span>
+                    <span className="w-8 h-8 shrink-0 rounded-full bg-[#F3F5F8] group-hover:bg-[#1E5EFF] text-[#0B1F3B] group-hover:text-white flex items-center justify-center transition-colors">
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                  <div className="flex-1 min-h-0 flex items-center justify-center px-2 pt-1 pb-2 overflow-hidden">
+                    <img
+                      src={drive.image}
+                      alt={drive.name}
+                      className="max-h-full max-w-full w-auto h-auto object-contain transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
                 </div>
 
                 <h3 className="text-2xl font-semibold text-[#0B1F3B] group-hover:text-[#1E5EFF] transition-colors">

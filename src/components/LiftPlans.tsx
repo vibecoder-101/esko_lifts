@@ -260,7 +260,8 @@ function HydraulicStairsWrap({
 function PlanView({ plan }: { plan: LiftPlan }) {
   const hatch = useId();
   const isHydraulic = plan.id === 'hydraulic';
-  const isAutoTrack = plan.id === 'mrl' || plan.id === 'bed' || isHydraulic;
+  const isBed = plan.id === 'bed';
+  const isAutoTrack = plan.id === 'mrl' || isBed || isHydraulic;
   const [wellW, wellD] = plan.well;
   const [cabinW, cabinD] = plan.cabin;
   const scale = isHydraulic ? Math.min(300 / wellW, 240 / wellD) : Math.min(330 / wellW, 355 / wellD);
@@ -271,11 +272,18 @@ function PlanView({ plan }: { plan: LiftPlan }) {
   const y0 = (isHydraulic ? 88 : 50) + wall;
   const w = px(wellW);
   const d = px(wellD);
+  // The Bed Lift working drawing depicts the cabin extending close to the rear wall
+  // (its template gap callouts do not sum to 3200 mm with a 2400 mm cabin), so we
+  // draw a tight rear margin schematically while preserving every verified mm label
+  // and printing no unverified clearance numbers; final clearances are set on survey.
+  const bedRearVisualGap = 12;
+  const cabinBottom = y0 + d - px(plan.doorZone);
+  const cabinY = isBed ? y0 + bedRearVisualGap : cabinBottom - px(cabinD);
   const cabin = {
     x: x0 + px(plan.cabinX),
-    y: y0 + d - px(plan.doorZone + cabinD),
+    y: cabinY,
     w: px(cabinW),
-    h: px(cabinD),
+    h: isBed ? cabinBottom - cabinY : px(cabinD),
   };
   const door = { x: x0 + px(plan.openingX), w: px(plan.opening) };
   const cx = cabin.x + cabin.w / 2;
@@ -586,9 +594,9 @@ function MrlSectionView({ plan }: { plan: LiftPlan }) {
   const cwX = left + wall + 12; // 51
   const cwY = floorY(1) - 42; // 242
   const sheaveX = left + wall + 58; // 97
-  const sheaveY = 92;
+  const sheaveY = 63; // mounted right near the underside of the roof cap slab (y=38)
   const deflX = cwX + 7; // 58
-  const deflY = 122;
+  const deflY = 82;
 
   return (
     <svg
@@ -647,19 +655,19 @@ function MrlSectionView({ plan }: { plan: LiftPlan }) {
         <line x1={carX + carW + 3} y1={floorY(2) - 96} x2={carX + carW + 3} y2={pitY} stroke={NAVY} strokeWidth="1.3" />
       </g>
 
-      {/* Horizontal MRL steel support frame inside top of shaft */}
+      {/* Horizontal MRL steel support frame mounted near the roof top */}
       <g fill="#E2E8F0" stroke={NAVY} strokeWidth="1.1">
-        <rect x={left + wall + 4} y={142} width={inner - 14} height="5" />
-        <rect x={left + wall + 4} y={154} width={inner - 14} height="4.5" />
+        <rect x={left + wall + 4} y={94} width={inner - 14} height="5" />
+        <rect x={left + wall + 4} y={103} width={inner - 14} height="4.5" />
         {/* Mounting stanchions */}
-        <rect x={sheaveX - 18} y={108} width="6" height="34" fill={STEEL} />
-        <rect x={sheaveX + 12} y={108} width="6" height="34" fill={STEEL} />
+        <rect x={sheaveX - 18} y={78} width="6" height="16" fill={STEEL} />
+        <rect x={sheaveX + 12} y={78} width="6" height="16" fill={STEEL} />
       </g>
 
-      {/* Compact shaft-mounted control box at upper right inside headroom */}
-      <rect x={right - 14} y={66} width="10" height="30" rx="1" fill="#fff" stroke={NAVY} strokeWidth="1.2" />
-      <line x1={right - 11.5} y1={72} x2={right - 6.5} y2={72} stroke={BLUE} strokeWidth="1.2" />
-      <line x1={right - 11.5} y1={77} x2={right - 6.5} y2={77} stroke={STEEL} strokeWidth="1" />
+      {/* Compact shaft-mounted control box at upper right near roof slab */}
+      <rect x={right - 14} y={48} width="10" height="30" rx="1" fill="#fff" stroke={NAVY} strokeWidth="1.2" />
+      <line x1={right - 11.5} y1={54} x2={right - 6.5} y2={54} stroke={BLUE} strokeWidth="1.2" />
+      <line x1={right - 11.5} y1={59} x2={right - 6.5} y2={59} stroke={STEEL} strokeWidth="1" />
 
       {/* Suspension ropes: sheave -> car crosshead, and deflection pulley -> counterweight */}
       <g stroke={NAVY} strokeWidth="1.2" fill="none">
@@ -704,15 +712,15 @@ function MrlSectionView({ plan }: { plan: LiftPlan }) {
       <ExtLine x1={right + 56} y1={floorY(2)} x2={292} y2={floorY(2)} />
       <ElevDim x={284} y1={capTop + 12} y2={floorY(2)} label="Top floor 10 ft" fontSize={9.6} color={NAVY} />
 
-      {/* Clean motor callout (no machine room), positioned clear of Top floor 10 ft dim */}
-      <line x1={sheaveX + 22} y1={sheaveY - 4} x2={rightOuter + 10} y2={92} stroke={BLUE} strokeWidth="0.9" strokeDasharray="2 2" />
-      <text x={rightOuter + 14} y={88} fontSize="10" fontWeight="700" fill={BLUE}>
+      {/* Clean motor callout (no machine room), positioned clear of roof slab & Top floor 10 ft dim */}
+      <line x1={sheaveX + 22} y1={sheaveY} x2={rightOuter + 10} y2={68} stroke={BLUE} strokeWidth="0.9" strokeDasharray="2 2" />
+      <text x={rightOuter + 14} y={71} fontSize="10" fontWeight="700" fill={BLUE}>
         Gearless motor
       </text>
-      <text x={rightOuter + 14} y={101} fontSize="9.2" fontWeight="500" fill={SLATE}>
+      <text x={rightOuter + 14} y={84} fontSize="9.2" fontWeight="500" fill={SLATE}>
         Inside shaft
       </text>
-      <text x={rightOuter + 14} y={113} fontSize="9.2" fontWeight="500" fill={SLATE}>
+      <text x={rightOuter + 14} y={96} fontSize="9.2" fontWeight="500" fill={SLATE}>
         No machine room
       </text>
 
