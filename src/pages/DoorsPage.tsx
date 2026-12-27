@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, Check, Shield } from 'lucide-react';
 import PageHero from '../components/PageHero';
 import { DoorReveal } from '../components/MotionPrimitives';
+import { SectionVideosBand } from '../components/ReviewsAndVideosSections';
 import { useEskoStore } from '../context/EskoStoreContext';
 
 interface DoorsPageProps {
@@ -94,6 +95,8 @@ export default function DoorsPage({ onOpenEnquiry }: DoorsPageProps) {
           ))}
         </div>
       </section>
+
+      <SectionVideosBand placement="doors" variant="muted" id="door-videos" />
     </div>
   );
 }

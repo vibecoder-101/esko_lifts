@@ -12,6 +12,7 @@ import type { DriveSystem } from '../data/eskoData';
 import { useEskoStore } from '../context/EskoStoreContext';
 import MachineSpotlightModal from '../components/MachineSpotlightModal';
 import PageHero from '../components/PageHero';
+import { SectionVideosBand } from '../components/ReviewsAndVideosSections';
 import VisitingCardSection from '../components/VisitingCardSection';
 import {
   ARCH_EASE,
@@ -69,9 +70,19 @@ const SAFETY_FEATURES = [
 ];
 
 export default function TechnologyPage({ onOpenEnquiry }: TechnologyPageProps) {
-  const { drives, shaftComponents } = useEskoStore();
+  const { drives, shaftComponents, videos } = useEskoStore();
   const [spotlightDrive, setSpotlightDrive] = useState<DriveSystem | null>(null);
   const [selectedCompId, setSelectedCompId] = useState<string>('');
+  const hasTechVideos = videos.some(
+    (v) => v.published && v.placement === 'technology'
+  );
+  const navLinks = hasTechVideos
+    ? [
+        ...SECTION_LINKS.slice(0, 4),
+        { id: 'engineering-videos', num: '05', label: 'Videos' },
+        { id: 'visiting-card', num: '06', label: 'Visiting Card' },
+      ]
+    : SECTION_LINKS;
 
   const effectiveSelectedId = selectedCompId || shaftComponents[0]?.id || '';
   const selectedCompIdx = Math.max(
@@ -110,7 +121,7 @@ export default function TechnologyPage({ onOpenEnquiry }: TechnologyPageProps) {
       {/* Subtle Sticky Section Anchor Jump-Nav (Replaces Filter-Style Tabs!) */}
       <nav className="sticky top-20 z-30 bg-white/92 backdrop-blur-md border-b border-slate-200/80">
         <div className="w-full px-5 sm:px-8 lg:px-14 xl:px-20 flex items-center gap-6 sm:gap-10 overflow-x-auto no-scrollbar">
-          {SECTION_LINKS.map((link) => (
+          {navLinks.map((link) => (
             <button
               key={link.id}
               onClick={() => scrollToSection(link.id)}
@@ -452,11 +463,19 @@ export default function TechnologyPage({ onOpenEnquiry }: TechnologyPageProps) {
         </div>
       </section>
 
-      {/* 05 — VISITING CARD */}
+      {/* 05 — ENGINEERING & DRIVE VIDEOS (synced with Admin → Videos) */}
+      <SectionVideosBand
+        placement="technology"
+        variant="muted"
+        id="engineering-videos"
+        eyebrow="05 · Engineering in Motion"
+      />
+
+      {/* VISITING CARD */}
       <VisitingCardSection
         variant="light"
         id="visiting-card"
-        eyebrow="05 · Official Business Card"
+        eyebrow={`${hasTechVideos ? '06' : '05'} · Official Business Card`}
       />
 
       {/* Centered Machine Spotlight Modal */}

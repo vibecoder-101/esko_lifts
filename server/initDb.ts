@@ -225,11 +225,27 @@ export async function initDatabase() {
         description TEXT NOT NULL,
         url TEXT NOT NULL,
         thumbnail TEXT NOT NULL,
-        placement TEXT NOT NULL CHECK (placement IN ('hero', 'showcase', 'story')),
+        placement TEXT NOT NULL CHECK (placement IN ('showcase', 'hero', 'story', 'projects', 'technology', 'doors', 'lifts', 'about')),
         duration TEXT NOT NULL DEFAULT '01:30',
+        sort_order INTEGER NOT NULL DEFAULT 0,
         published BOOLEAN NOT NULL DEFAULT TRUE,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
+    `);
+
+    // Databases created before expanded video placements and sort_order were added
+    await client.query(`
+      ALTER TABLE videos
+        ADD COLUMN IF NOT EXISTS sort_order INTEGER NOT NULL DEFAULT 0;
+    `);
+    await client.query(`
+      ALTER TABLE videos
+        DROP CONSTRAINT IF EXISTS videos_placement_check;
+    `);
+    await client.query(`
+      ALTER TABLE videos
+        ADD CONSTRAINT videos_placement_check
+        CHECK (placement IN ('showcase', 'hero', 'story', 'projects', 'technology', 'doors', 'lifts', 'about'));
     `);
 
     // 12. Enquiries
@@ -439,14 +455,21 @@ export async function initDatabase() {
     const vCount = await client.query('SELECT COUNT(*)::int AS c FROM videos');
     if (vCount.rows[0].c === 0) {
       const seedVideos = [
-        ['vid-1', 'Panoramic Glass Atrium Installation', 'Commercial Lifts', 'Kukatpally, Hyderabad', 'A walkthrough of our flagship glass passenger elevator commissioning, VVVF ride smoothness, and lobby door alignment.', 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', '/images/hero-seamless.jpg', 'showcase', '01:45', true],
-        ['vid-2', 'Luxury Villa Glass Home Lift Tour', 'Home Lifts', 'Hyderabad, Telangana', 'Compact matte-black steel framing and panoramic glazing designed inside a modern residential staircase atrium.', 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', '/images/lift-home.jpg', 'showcase', '01:18', true],
-        ['vid-3', 'Hospital Stretcher Elevator — Silent Leveling Test', 'Hospital Lifts', 'Anantapur, AP', 'Inside look at jerk-free braking, infrared safety curtains, and brushed SS 304 sanitation-ready interiors.', 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', '/images/lift-hospital.jpg', 'showcase', '02:05', true],
+        ['vid-mrl-glass', 'MRL Gearless Drive in Glass Shaft', 'MRL Lifts', 'Glass Shaft Installation', 'Compact gearless PMSM traction drive mounted cleanly inside a glass-and-wood-slat hoistway with no machine room.', '/videos/mrl-glass-shaft-drive.mp4', '/images/videos/mrl-glass-shaft-drive.jpg', 'technology', '0:36', 1, true],
+        ['vid-machine-room', 'Traction Motor & Sheave Machine Room', 'Commercial Lifts', 'Machine Room', 'Overhead traction drive motor, grooved sheave, steel machine beams, wire ropes, and control panel inside a dedicated machine room.', '/videos/traction-machine-room.mp4', '/images/videos/traction-machine-room.jpg', 'technology', '0:21', 2, true],
+        ['vid-home-glass-door', 'Glass-Door Villa Home Lift', 'Home Lifts', 'Private Residence', 'Finished G+1 residential lift featuring telescopic full-glass doors, marble cladding, and an amber Greek-key backlit ceiling.', '/videos/home-lift-telescopic-glass.mp4', '/images/videos/home-lift-telescopic-glass.jpg', 'showcase', '0:43', 1, true],
+        ['vid-passenger-amber', 'G+5 Auto Glass Passenger Lift', 'Passenger Lifts', 'Apartment Complex (G+5)', 'Six-stop apartment elevator with tall center-opening glass auto doors, brushed stainless steel cabin, and twin amber backlit ceiling grids.', '/videos/passenger-auto-glass-g5.mp4', '/images/videos/passenger-auto-glass-g5.jpg', 'showcase', '0:44', 2, true],
+        ['vid-project-g2-auto', 'G+2 Full-Glass Auto Door Lift', 'Passenger Lifts', 'Residential Building (G+2)', 'Three-stop residential passenger lift with full-height center-opening glass auto doors and diamond-mesh stainless steel interiors.', '/videos/passenger-full-glass-g2.mp4', '/images/videos/passenger-full-glass-g2.jpg', 'showcase', '0:35', 3, true],
+        ['vid-home-ride-demo', 'ESKO Home Lift — Smooth Ride Film', 'Home Lifts', 'Completed Residence', 'Smooth gimbal film inside and outside a completed through-floor ESKO home lift with 3D amber LED ceiling and etched glass doors.', '/videos/esko-home-lift-ride.mp4', '/images/videos/esko-home-lift-ride.jpg', 'story', '0:38', 1, true],
+        ['vid-doors-collapsible', 'Swing & Collapsible Door Showcase', 'Residential Lifts', 'Apartment Building (G+3)', 'Four-stop residential lift demonstrating manual swing landing doors paired with an inner collapsible gate and marble-clad lobby.', '/videos/manual-swing-collapsible-door.mp4', '/images/videos/manual-swing-collapsible-door.jpg', 'doors', '0:41', 1, true],
+        ['vid-shaft-build', 'Rooftop Shaft & Machine Room Build', 'Commercial Lifts', 'Active Project Site', 'Civil shaft and overhead machine room construction prepared for ESKO lift rail, motor, and door installation.', '/videos/site-masonry-shaft-wip.mp4', '/images/videos/site-masonry-shaft-wip.jpg', 'projects', '0:27', 1, true],
+        ['vid-traction-inspection', 'Overhead Traction Drive Inspection', 'Passenger Lifts', 'Project Site (G+5)', 'Close-up hoistway inspection of the traction motor, yellow handwheel and sheave, suspension wire ropes, and control cabinet.', '/videos/overhead-traction-inspection.mp4', '/images/videos/overhead-traction-inspection.jpg', 'projects', '0:21', 2, true],
+        ['vid-steel-frame-about', 'Steel Shaft Frame Fabrication', 'Residential Lifts', 'On-Site Installation', 'On-site fabrication of a welded steel lift shaft structure with guide rail brackets beside a residential building.', '/videos/outdoor-steel-shaft-build.mp4', '/images/videos/outdoor-steel-shaft-build.jpg', 'about', '0:12', 1, true],
       ];
       for (const v of seedVideos) {
         await client.query(
-          `INSERT INTO videos (id, title, category, location, description, url, thumbnail, placement, duration, published)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+          `INSERT INTO videos (id, title, category, location, description, url, thumbnail, placement, duration, sort_order, published)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
           v
         );
       }

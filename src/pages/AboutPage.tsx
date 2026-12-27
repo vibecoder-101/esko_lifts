@@ -8,6 +8,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import PageHero from '../components/PageHero';
+import { SectionVideosBand } from '../components/ReviewsAndVideosSections';
 import VisitingCardSection from '../components/VisitingCardSection';
 import {
   CurtainImage,
@@ -131,6 +132,9 @@ export default function AboutPage({ onOpenEnquiry }: AboutPageProps) {
           </div>
         </div>
       </section>
+
+      {/* Fieldwork & Fabrication Videos (synced with Admin → Videos) */}
+      <SectionVideosBand placement="about" variant="muted" id="fieldwork-videos" />
 
       {/* Offices & Direct Contact */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-10">

@@ -30,7 +30,7 @@ import LiftRideSection from '../components/LiftRideSection';
 import VisitingCardSection, {
   VisitingCardInlineControl,
 } from '../components/VisitingCardSection';
-import { useEskoStore } from '../context/EskoStoreContext';
+import { parseVideoUrl, useEskoStore } from '../context/EskoStoreContext';
 import { useIntroRevealed } from '../context/IntroContext';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import {
@@ -79,6 +79,10 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
   const { videos, settings, lifts, doors, drives, offices } = useEskoStore();
   const stats = settings?.stats || [];
   const [storyOpen, setStoryOpen] = useState(false);
+  const [storyDetected, setStoryDetected] = useState<{
+    key: string;
+    vertical: boolean;
+  } | null>(null);
   const [spotlightDrive, setSpotlightDrive] = useState<DriveSystem | null>(null);
   const [sceneIdx, setSceneIdx] = useState(0);
   const [videoAvailable, setVideoAvailable] = useState(false);
@@ -88,9 +92,32 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
 
   // If admin published a direct hero MP4/WebM video in Admin Panel -> Videos, use it!
   const customHeroVideo = videos.find(
-    (v) => v.published && v.placement === 'hero' && v.url.trim().length > 0
+    (v) =>
+      v.published &&
+      v.placement === 'hero' &&
+      v.url.trim().length > 0 &&
+      parseVideoUrl(v.url).type === 'direct'
   );
   const heroVideoSrc = customHeroVideo?.url || '/videos/hero-elevator.mp4';
+
+  const storyVideo = [...videos]
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+    .find((v) => v.published && v.placement === 'story' && v.url.trim().length > 0);
+  const storyParsed = storyVideo ? parseVideoUrl(storyVideo.url) : null;
+  const storyVideoKey = storyVideo ? `${storyVideo.id}::${storyVideo.url}` : '';
+  const storyIsVertical = storyParsed
+    ? storyParsed.vertical ||
+      (storyDetected?.key === storyVideoKey && storyDetected.vertical)
+    : false;
+
+  useEffect(() => {
+    if (!storyOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setStoryOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [storyOpen]);
 
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
@@ -637,10 +664,14 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
       <AnimatePresence>
         {storyOpen && (
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="ESKO LIFTS Film and Story"
+            data-lenis-prevent
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-[#061224]/85 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-[100] bg-[#061224]/88 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
             onClick={() => setStoryOpen(false)}
           >
             <motion.div
@@ -648,44 +679,102 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.35, ease: ARCH_EASE }}
-              className="bg-[#0B1F3B] text-white rounded-2xl max-w-2xl w-full p-8 sm:p-10 border border-white/15 relative shadow-2xl"
+              className={`bg-[#0B1F3B] text-white rounded-2xl w-full ${
+                storyVideo && storyParsed
+                  ? storyIsVertical
+                    ? 'max-w-lg'
+                    : 'max-w-3xl'
+                  : 'max-w-2xl'
+              } max-h-[92vh] overflow-y-auto border border-white/15 relative shadow-2xl`}
               onClick={(e) => e.stopPropagation()}
             >
               <button
+                type="button"
                 onClick={() => setStoryOpen(false)}
-                className="absolute top-5 right-5 p-2 rounded-full hover:bg-white/10 cursor-pointer"
+                className="absolute top-4 right-4 z-10 p-2 rounded-full bg-[#061224]/60 hover:bg-white/15 transition-colors cursor-pointer"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
-              <p className="text-[11px] uppercase tracking-[0.24em] text-[#00B4FF] font-semibold mb-2">
-                ESKO LIFTS Film &amp; Story
-              </p>
-              <h3 className="text-2xl sm:text-4xl font-semibold mb-4">
-                {settings?.tagline || 'Practical and stylish lifts'}
-              </h3>
-              <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
-                From precision shaft engineering and Italian-grade traction drives to bespoke stainless steel and panoramic glass cabins, ESKO LIFTS delivers end-to-end vertical mobility across Hyderabad, Anantapur, and Kurnool.
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  onClick={() => {
-                    setStoryOpen(false);
-                    onOpenEnquiry();
-                  }}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-md bg-[#1E5EFF] hover:bg-white text-white hover:text-[#0B1F3B] text-sm font-semibold transition-colors cursor-pointer"
+
+              {storyVideo && storyParsed && (
+                <div
+                  className={`relative bg-black w-full border-b border-white/10 ${
+                    storyIsVertical ? 'h-[52vh] max-h-[460px]' : 'aspect-video'
+                  }`}
                 >
-                  <span>Talk to Our Team</span>
-                  <ArrowUpRight className="w-4 h-4" />
-                </button>
-                <a
-                  href={settings?.brochurePath || '/brochure/ESKO-Lifts-Catalogue.pdf'}
-                  download="ESKO-Lifts-Catalogue.pdf"
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-md border border-white/25 hover:bg-white/10 text-sm font-medium transition-colors"
-                >
-                  Download Catalogue PDF
-                </a>
-                <VisitingCardInlineControl tone="dark" />
+                  {storyParsed.type === 'direct' ? (
+                    <video
+                      key={storyVideoKey}
+                      src={storyParsed.embedUrl}
+                      poster={storyVideo.thumbnail || undefined}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      onLoadedMetadata={(e) => {
+                        const { videoWidth, videoHeight } = e.currentTarget;
+                        if (videoWidth > 0 && videoHeight > 0) {
+                          setStoryDetected({
+                            key: storyVideoKey,
+                            vertical: videoHeight > videoWidth,
+                          });
+                        }
+                      }}
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <iframe
+                      key={storyVideoKey}
+                      src={storyParsed.embedUrl}
+                      title={storyVideo.title}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="w-full h-full border-0"
+                    />
+                  )}
+                </div>
+              )}
+
+              <div className="p-6 sm:p-8">
+                <p className="text-[11px] uppercase tracking-[0.24em] text-[#00B4FF] font-semibold mb-2">
+                  {storyVideo
+                    ? [
+                        'ESKO LIFTS Film & Story',
+                        storyVideo.category,
+                        storyVideo.duration,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')
+                    : 'ESKO LIFTS Film & Story'}
+                </p>
+                <h3 className="text-2xl sm:text-3xl font-semibold mb-3 pr-8">
+                  {storyVideo?.title || settings?.tagline || 'Practical and stylish lifts'}
+                </h3>
+                <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+                  {storyVideo?.description ||
+                    'From precision shaft engineering and Italian-grade traction drives to bespoke stainless steel and panoramic glass cabins, ESKO LIFTS delivers end-to-end vertical mobility across Hyderabad, Anantapur, and Kurnool.'}
+                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStoryOpen(false);
+                      onOpenEnquiry();
+                    }}
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-md bg-[#1E5EFF] hover:bg-white text-white hover:text-[#0B1F3B] text-sm font-semibold transition-colors cursor-pointer"
+                  >
+                    <span>Talk to Our Team</span>
+                    <ArrowUpRight className="w-4 h-4" />
+                  </button>
+                  <a
+                    href={settings?.brochurePath || '/brochure/ESKO-Lifts-Catalogue.pdf'}
+                    download="ESKO-Lifts-Catalogue.pdf"
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-md border border-white/25 hover:bg-white/10 text-sm font-medium transition-colors"
+                  >
+                    Download Catalogue PDF
+                  </a>
+                  <VisitingCardInlineControl tone="dark" />
+                </div>
               </div>
             </motion.div>
           </motion.div>

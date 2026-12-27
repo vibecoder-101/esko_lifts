@@ -61,7 +61,92 @@ export interface ReviewItem {
   featured: boolean;
 }
 
-export type VideoPlacement = 'hero' | 'showcase' | 'story';
+export type VideoPlacement =
+  | 'showcase'
+  | 'hero'
+  | 'story'
+  | 'projects'
+  | 'technology'
+  | 'doors'
+  | 'lifts'
+  | 'about';
+
+export interface VideoPlacementMeta {
+  value: VideoPlacement;
+  label: string;
+  shortLabel: string;
+  section: string;
+  description: string;
+  directOnly?: boolean;
+}
+
+export const VIDEO_PLACEMENTS: readonly VideoPlacementMeta[] = [
+  {
+    value: 'showcase',
+    label: 'Home · Installations Section',
+    shortLabel: 'Installations',
+    section: 'Home',
+    description: 'Featured project reels inside the Watch Our Installations band on the home page.',
+  },
+  {
+    value: 'hero',
+    label: 'Home · Hero Background',
+    shortLabel: 'Hero BG',
+    section: 'Home',
+    description: 'Muted looping background film behind the home hero (direct MP4/WebM file only).',
+    directOnly: true,
+  },
+  {
+    value: 'story',
+    label: 'Home · Brand Film & Story Modal',
+    shortLabel: 'Brand Story',
+    section: 'Home',
+    description: 'Plays inside the Brand Film & Story modal opened from the home page hero.',
+  },
+  {
+    value: 'projects',
+    label: 'Projects Page · Site Reels',
+    shortLabel: 'Projects',
+    section: 'Projects',
+    description: 'On-site progress, shaft build, and commissioning clips on the Projects page.',
+  },
+  {
+    value: 'technology',
+    label: 'Technology Page · Engineering & Drives',
+    shortLabel: 'Technology',
+    section: 'Technology',
+    description: 'Drive motors, machine rooms, and mechanism walkthroughs on the Technology page.',
+  },
+  {
+    value: 'doors',
+    label: 'Doors Page · Doors & Cabins',
+    shortLabel: 'Doors',
+    section: 'Doors',
+    description: 'Door operation and cabin interior showcases on the Doors page.',
+  },
+  {
+    value: 'lifts',
+    label: 'Lifts Page · Lift Categories in Action',
+    shortLabel: 'Lifts',
+    section: 'Lifts',
+    description: 'Lift category walkthroughs shown on the Lifts catalog page.',
+  },
+  {
+    value: 'about',
+    label: 'About Page · Fieldwork & Fabrication',
+    shortLabel: 'About',
+    section: 'About',
+    description: 'Team fieldwork and steel shaft fabrication clips on the About page.',
+  },
+] as const;
+
+export const VIDEO_PLACEMENT_LABEL: Record<VideoPlacement, string> = VIDEO_PLACEMENTS.reduce(
+  (acc, item) => {
+    acc[item.value] = item.label;
+    return acc;
+  },
+  {} as Record<VideoPlacement, string>
+);
 
 export interface VideoItem {
   id: string;
@@ -73,6 +158,7 @@ export interface VideoItem {
   thumbnail: string;
   placement: VideoPlacement;
   duration: string;
+  sortOrder: number;
   published: boolean;
   createdAt: string;
 }

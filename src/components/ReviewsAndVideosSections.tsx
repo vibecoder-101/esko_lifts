@@ -1,97 +1,607 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { MapPin, Play, Quote, Star } from 'lucide-react';
 import {
   getYoutubeThumb,
+  parseVideoUrl,
   useEskoStore,
   type VideoItem,
+  type VideoPlacement,
 } from '../context/EskoStoreContext';
 import { Eyebrow, Reveal, TextLineReveal } from './MotionPrimitives';
 import VideoLightboxModal from './VideoLightboxModal';
 
-/**
- * Clean Architectural Video Gallery synced live with Admin Panel → Videos
- */
-export function VideoShowcaseSection() {
-  const { videos } = useEskoStore();
-  const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
+export interface SectionVideosBandProps {
+  placement: VideoPlacement;
+  variant?: 'light' | 'muted' | 'dark';
+  eyebrow?: string;
+  title?: ReactNode;
+  description?: string;
+  id?: string;
+  embedded?: boolean;
+}
 
-  const visibleVideos = videos.filter((v) => v.published && v.placement !== 'hero');
-  if (visibleVideos.length === 0) return null;
+const DEFAULT_BAND_COPY: Record<
+  VideoPlacement,
+  { eyebrow: string; description: string }
+> = {
+  showcase: {
+    eyebrow: 'In Motion · Project Reels',
+    description:
+      'Real walkthroughs, smooth ride tests, and architectural elevator showcases curated by our engineering team.',
+  },
+  hero: {
+    eyebrow: 'Brand Film',
+    description: 'Highlights from recent ESKO LIFTS installations.',
+  },
+  story: {
+    eyebrow: 'Brand Film & Story',
+    description: 'Inside ESKO LIFTS — craftsmanship, engineering, and smooth rides.',
+  },
+  projects: {
+    eyebrow: 'Site Reels & Inspections',
+    description:
+      'Real on-site progress, shaft fabrication, and overhead drive inspections from active ESKO projects.',
+  },
+  technology: {
+    eyebrow: 'Engineering in Motion',
+    description:
+      'Watch real ESKO gearless MRL glass-shaft drives and overhead traction machine rooms operating in the field.',
+  },
+  doors: {
+    eyebrow: 'Doors & Cabins in Motion',
+    description:
+      'See our manual swing doors, collapsible gates, and finished cabin interiors demonstrated on site.',
+  },
+  lifts: {
+    eyebrow: 'Lifts in Action',
+    description:
+      'Walkthroughs of completed residential, passenger, and commercial lift installations.',
+  },
+  about: {
+    eyebrow: 'In the Field',
+    description:
+      'From outdoor structural steel shaft fabrication to final commissioning by our local installation team.',
+  },
+};
+
+function defaultTitle(placement: VideoPlacement, isDark: boolean): ReactNode {
+  const accentClass = `font-editorial font-normal italic text-[1.12em] ${
+    isDark ? 'text-[#E2F1FF]' : 'text-[#1E5EFF]'
+  }`;
+  switch (placement) {
+    case 'projects':
+      return (
+        <>
+          From the <em className={accentClass}>Job Site</em>
+        </>
+      );
+    case 'technology':
+      return (
+        <>
+          Drives &amp; Shafts <em className={accentClass}>in Action</em>
+        </>
+      );
+    case 'doors':
+      return (
+        <>
+          Door Operation <em className={accentClass}>Walkthrough</em>
+        </>
+      );
+    case 'lifts':
+      return (
+        <>
+          Elevators <em className={accentClass}>in Motion</em>
+        </>
+      );
+    case 'about':
+      return (
+        <>
+          Built On Site by <em className={accentClass}>Our Team</em>
+        </>
+      );
+    default:
+      return (
+        <>
+          Watch Our <em className={accentClass}>Installations</em>
+        </>
+      );
+  }
+}
+
+interface VideoCardProps {
+  video: VideoItem;
+  isDark: boolean;
+  isPortrait: boolean;
+  /** Media frame mode: 'portrait' (4:5), 'landscape' (16:9), 'fill-split' (stretches to match sibling card on lg). */
+  frameMode: 'portrait' | 'landscape' | 'fill-split';
+  onOrientationDetected: (id: string, isVertical: boolean) => void;
+  onSelect: (video: VideoItem) => void;
+}
+
+function VideoCard({
+  video,
+  isDark,
+  isPortrait,
+  frameMode,
+  onOrientationDetected,
+  onSelect,
+}: VideoCardProps) {
+  const thumb =
+    video.thumbnail || getYoutubeThumb(video.url) || '/images/hero-seamless.jpg';
+
+  const mediaBoxClass =
+    frameMode === 'fill-split'
+      ? 'relative aspect-[4/5] lg:aspect-auto lg:flex-1 lg:min-h-[380px] overflow-hidden bg-[#061224]'
+      : frameMode === 'portrait'
+      ? 'relative aspect-[4/5] overflow-hidden bg-[#061224]'
+      : 'relative aspect-video overflow-hidden bg-[#061224]';
+
+  // Use atmospheric blurred backdrop when a portrait Reel sits in a landscape slot (never chop heads/doors).
+  const needsBackdrop = isPortrait && frameMode === 'landscape';
+
+  const handleLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const { naturalWidth, naturalHeight } = e.currentTarget;
+    if (naturalWidth > 0 && naturalHeight > 0) {
+      onOrientationDetected(video.id, naturalHeight > naturalWidth);
+    }
+  };
 
   return (
-    <section className="w-full px-5 sm:px-8 lg:px-14 xl:px-20 py-24 lg:py-28 bg-[#0B1F3B] text-white relative overflow-hidden">
-      <div className="absolute inset-0 blueprint-grid opacity-12 pointer-events-none" />
-      <div className="relative z-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 pb-6 border-b border-white/12">
-          <div>
-            <Eyebrow tone="dark" className="mb-3">In Motion · Project Reels</Eyebrow>
-            <h2 className="text-3xl sm:text-5xl font-semibold text-white">
-              <TextLineReveal>
-                Watch Our{' '}
-                <em className="font-editorial font-normal italic text-[#E2F1FF] text-[1.12em]">
-                  Installations
-                </em>
-              </TextLineReveal>
-            </h2>
-          </div>
-          <p className="text-sm text-slate-300 max-w-md">
-            Real walkthroughs, smooth ride tests, and architectural elevator showcases curated by our engineering team.
+    <button
+      type="button"
+      onClick={() => onSelect(video)}
+      className={`group text-left w-full flex flex-col rounded-2xl overflow-hidden transition-all duration-300 cursor-pointer h-full border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E5EFF] ${
+        isDark
+          ? 'bg-white/[0.045] border-white/12 hover:border-[#00B4FF]/65 hover:bg-white/[0.065]'
+          : 'bg-white border-slate-200/85 hover:border-[#1E5EFF]/50 shadow-[0_14px_36px_-18px_rgba(11,31,59,0.14)] hover:shadow-[0_26px_52px_-18px_rgba(11,31,59,0.22)]'
+      }`}
+    >
+      <div className={mediaBoxClass}>
+        {needsBackdrop ? (
+          <>
+            <img
+              src={thumb}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-45"
+            />
+            <img
+              src={thumb}
+              alt={video.title}
+              onLoad={handleLoad}
+              loading="lazy"
+              className="relative z-10 w-full h-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            />
+          </>
+        ) : (
+          <img
+            src={thumb}
+            alt={video.title}
+            onLoad={handleLoad}
+            loading="lazy"
+            className={`${
+              frameMode === 'fill-split' ? 'lg:absolute lg:inset-0 ' : ''
+            }w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105 opacity-95 group-hover:opacity-100`}
+          />
+        )}
+
+        <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#061224]/78 via-[#061224]/18 to-transparent pointer-events-none" />
+
+        {isPortrait && (
+          <span className="absolute top-3.5 left-3.5 z-20 px-2.5 py-1 rounded-full bg-[#061224]/72 backdrop-blur-sm border border-white/15 text-[10px] font-bold uppercase tracking-[0.16em] text-white/90">
+            Reel
+          </span>
+        )}
+
+        {video.duration && (
+          <span className="absolute top-3.5 right-3.5 z-20 px-2.5 py-1 rounded-md bg-[#061224]/78 backdrop-blur-sm border border-white/10 text-[11px] font-semibold text-white tabular-nums">
+            {video.duration}
+          </span>
+        )}
+
+        <span className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+          <span className="w-14 h-14 rounded-full bg-white/95 group-hover:bg-[#1E5EFF] text-[#0B1F3B] group-hover:text-white flex items-center justify-center shadow-[0_14px_34px_-8px_rgba(6,18,36,0.65)] transition-all duration-300 group-hover:scale-110">
+            <Play className="w-5 h-5 fill-current ml-0.5" />
+          </span>
+        </span>
+      </div>
+
+      <div className="p-5 sm:p-6 flex flex-col flex-1 gap-2 shrink-0">
+        <p
+          className={`text-[10px] font-bold uppercase tracking-[0.18em] ${
+            isDark ? 'text-[#00B4FF]' : 'text-[#1E5EFF]'
+          }`}
+        >
+          {video.category}
+        </p>
+        <h3
+          className={`text-lg font-semibold leading-snug transition-colors ${
+            isDark
+              ? 'text-white group-hover:text-[#E2F1FF]'
+              : 'text-[#0B1F3B] group-hover:text-[#1E5EFF]'
+          }`}
+        >
+          {video.title}
+        </h3>
+        {video.description && (
+          <p
+            className={`text-xs sm:text-sm leading-relaxed flex-1 line-clamp-2 ${
+              isDark ? 'text-slate-300/90' : 'text-slate-600'
+            }`}
+          >
+            {video.description}
           </p>
+        )}
+        {video.location && (
+          <div
+            className={`pt-3 mt-1 border-t flex items-center gap-1.5 text-xs ${
+              isDark
+                ? 'border-white/10 text-slate-400'
+                : 'border-slate-100 text-slate-500'
+            }`}
+          >
+            <MapPin
+              className={`w-3.5 h-3.5 shrink-0 ${
+                isDark ? 'text-[#00B4FF]' : 'text-[#1E5EFF]'
+              }`}
+            />
+            <span className="truncate">{video.location}</span>
+          </div>
+        )}
+      </div>
+    </button>
+  );
+}
+
+/**
+ * Reusable dynamic video showcase band synced with Admin Panel → Videos.
+ * Renders `null` when no published videos are assigned to the given placement.
+ */
+export function SectionVideosBand({
+  placement,
+  variant = 'light',
+  eyebrow,
+  title,
+  description,
+  id,
+  embedded = false,
+}: SectionVideosBandProps) {
+  const { videos } = useEskoStore();
+  const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
+  const [orientations, setOrientations] = useState<Record<string, boolean>>({});
+
+  const visibleVideos = videos
+    .filter((v) => v.published && v.placement === placement)
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+
+  if (visibleVideos.length === 0) return null;
+
+  const isDark = variant === 'dark';
+  const defaults = DEFAULT_BAND_COPY[placement];
+  const resolvedEyebrow = eyebrow ?? defaults.eyebrow;
+  const resolvedDescription = description ?? defaults.description;
+  const resolvedTitle = title ?? defaultTitle(placement, isDark);
+
+  const handleOrientation = (videoId: string, isVertical: boolean) => {
+    setOrientations((prev) =>
+      prev[videoId] === isVertical ? prev : { ...prev, [videoId]: isVertical }
+    );
+  };
+
+  const isPortraitVideo = (v: VideoItem) =>
+    orientations[v.id] ?? parseVideoUrl(v.url).vertical;
+
+  const portraitCount = visibleVideos.filter(isPortraitVideo).length;
+  const landscapeCount = visibleVideos.length - portraitCount;
+  const allPortrait = portraitCount === visibleVideos.length;
+  const isMixedPair =
+    visibleVideos.length === 2 && portraitCount === 1 && landscapeCount === 1;
+
+  const bandClass =
+    variant === 'dark'
+      ? 'bg-[#0B1F3B] text-white border-t border-white/10'
+      : variant === 'muted'
+      ? 'bg-[#F3F5F8] text-[#0B1F3B] border-t border-slate-200/70'
+      : 'bg-white text-[#0B1F3B] border-t border-slate-200/70';
+
+  const embeddedClass =
+    variant === 'dark'
+      ? 'bg-[#0B1F3B] text-white border border-white/12 rounded-2xl p-6 sm:p-10'
+      : variant === 'muted'
+      ? 'bg-[#F3F5F8] text-[#0B1F3B] border border-slate-200/80 rounded-2xl p-6 sm:p-10'
+      : 'bg-white text-[#0B1F3B] border border-slate-200/80 rounded-2xl p-6 sm:p-10';
+
+  const headerBlock = (
+    <div
+      className={`flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-6 border-b ${
+        isDark ? 'border-white/12' : 'border-slate-200/90'
+      }`}
+    >
+      <div>
+        <Eyebrow tone={isDark ? 'dark' : 'light'} className="mb-3">
+          {resolvedEyebrow}
+        </Eyebrow>
+        <h2
+          className={`text-3xl sm:text-5xl font-semibold leading-[1.08] ${
+            isDark ? 'text-white' : 'text-[#0B1F3B]'
+          }`}
+        >
+          <TextLineReveal>{resolvedTitle}</TextLineReveal>
+        </h2>
+      </div>
+      <p
+        className={`text-sm max-w-md leading-relaxed ${
+          isDark ? 'text-slate-300' : 'text-slate-600'
+        }`}
+      >
+        {resolvedDescription}
+      </p>
+    </div>
+  );
+
+  let layout: ReactNode;
+
+  if (visibleVideos.length === 1 && allPortrait) {
+    // 1 single portrait Reel — sleek editorial split
+    const video = visibleVideos[0];
+    layout = (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <div className="lg:col-span-7 space-y-5">
+          <Eyebrow tone={isDark ? 'dark' : 'light'}>{resolvedEyebrow}</Eyebrow>
+          <h2
+            className={`text-3xl sm:text-5xl font-semibold leading-[1.08] ${
+              isDark ? 'text-white' : 'text-[#0B1F3B]'
+            }`}
+          >
+            <TextLineReveal>{resolvedTitle}</TextLineReveal>
+          </h2>
+          <Reveal delay={0.08}>
+            <p
+              className={`text-sm sm:text-base leading-relaxed max-w-xl ${
+                isDark ? 'text-slate-300' : 'text-slate-600'
+              }`}
+            >
+              {resolvedDescription}
+            </p>
+          </Reveal>
+          <Reveal delay={0.14}>
+            <button
+              type="button"
+              onClick={() => setActiveVideo(video)}
+              className={`inline-flex items-center gap-2.5 px-6 py-3 rounded-md text-sm font-semibold transition-colors cursor-pointer ${
+                isDark
+                  ? 'bg-[#1E5EFF] hover:bg-white text-white hover:text-[#0B1F3B]'
+                  : 'bg-[#0B1F3B] hover:bg-[#1E5EFF] text-white'
+              }`}
+            >
+              <Play className="w-4 h-4 fill-current" />
+              <span>Play Reel</span>
+            </button>
+          </Reveal>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-          {visibleVideos.map((video, idx) => {
-            const thumb = video.thumbnail || getYoutubeThumb(video.url) || '/images/hero-seamless.jpg';
+        <div className="lg:col-span-5">
+          <Reveal delay={0.1}>
+            <div className="max-w-[360px] w-full lg:ml-auto mx-auto">
+              <VideoCard
+                video={video}
+                isDark={isDark}
+                isPortrait
+                frameMode="portrait"
+                onOrientationDetected={handleOrientation}
+                onSelect={setActiveVideo}
+              />
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    );
+  } else if (visibleVideos.length === 2 && allPortrait) {
+    // 2 portrait Reels — editorial monograph split
+    layout = (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div className="lg:col-span-4 space-y-5">
+          <Eyebrow tone={isDark ? 'dark' : 'light'}>{resolvedEyebrow}</Eyebrow>
+          <h2
+            className={`text-3xl sm:text-4xl lg:text-[42px] font-semibold leading-[1.08] ${
+              isDark ? 'text-white' : 'text-[#0B1F3B]'
+            }`}
+          >
+            <TextLineReveal>{resolvedTitle}</TextLineReveal>
+          </h2>
+          <Reveal delay={0.08}>
+            <p
+              className={`text-sm sm:text-base leading-relaxed max-w-sm ${
+                isDark ? 'text-slate-300' : 'text-slate-600'
+              }`}
+            >
+              {resolvedDescription}
+            </p>
+          </Reveal>
+        </div>
+
+        <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
+          {visibleVideos.map((video, idx) => (
+            <Reveal key={video.id} delay={idx * 0.08} className="h-full">
+              <VideoCard
+                video={video}
+                isDark={isDark}
+                isPortrait
+                frameMode="portrait"
+                onOrientationDetected={handleOrientation}
+                onSelect={setActiveVideo}
+              />
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    );
+  } else if (visibleVideos.length === 1) {
+    // 1 single landscape video — editorial 5/7 split
+    const video = visibleVideos[0];
+    layout = (
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div className="lg:col-span-5 space-y-5">
+          <Eyebrow tone={isDark ? 'dark' : 'light'}>{resolvedEyebrow}</Eyebrow>
+          <h2
+            className={`text-3xl sm:text-4xl lg:text-[42px] font-semibold leading-[1.08] ${
+              isDark ? 'text-white' : 'text-[#0B1F3B]'
+            }`}
+          >
+            <TextLineReveal>{resolvedTitle}</TextLineReveal>
+          </h2>
+          <Reveal delay={0.08}>
+            <p
+              className={`text-sm sm:text-base leading-relaxed max-w-md ${
+                isDark ? 'text-slate-300' : 'text-slate-600'
+              }`}
+            >
+              {resolvedDescription}
+            </p>
+          </Reveal>
+          <Reveal delay={0.14}>
+            <button
+              type="button"
+              onClick={() => setActiveVideo(video)}
+              className={`inline-flex items-center gap-2.5 px-6 py-3 rounded-md text-sm font-semibold transition-colors cursor-pointer ${
+                isDark
+                  ? 'bg-[#1E5EFF] hover:bg-white text-white hover:text-[#0B1F3B]'
+                  : 'bg-[#0B1F3B] hover:bg-[#1E5EFF] text-white'
+              }`}
+            >
+              <Play className="w-4 h-4 fill-current" />
+              <span>Watch Video</span>
+            </button>
+          </Reveal>
+        </div>
+        <div className="lg:col-span-7">
+          <Reveal delay={0.1}>
+            <VideoCard
+              video={video}
+              isDark={isDark}
+              isPortrait={false}
+              frameMode="landscape"
+              onOrientationDetected={handleOrientation}
+              onSelect={setActiveVideo}
+            />
+          </Reveal>
+        </div>
+      </div>
+    );
+  } else if (isMixedPair) {
+    // 1 landscape + 1 portrait (e.g. Technology page) — aligned asymmetric 8/4 showcase
+    const landscapeFirst = [...visibleVideos].sort(
+      (a, b) => Number(isPortraitVideo(a)) - Number(isPortraitVideo(b))
+    );
+    layout = (
+      <>
+        {headerBlock}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
+          {landscapeFirst.map((video, idx) => {
+            const portrait = isPortraitVideo(video);
             return (
-              <Reveal key={video.id} delay={idx * 0.06}>
-                <button
-                  type="button"
-                  onClick={() => setActiveVideo(video)}
-                  className="group text-left w-full flex flex-col rounded-2xl overflow-hidden bg-white/[0.04] border border-white/10 hover:border-[#00B4FF]/60 transition-all duration-300 cursor-pointer h-full"
-                >
-                  <div className="relative aspect-video overflow-hidden bg-slate-900">
-                    <img
-                      src={thumb}
-                      alt={video.title}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-90 group-hover:opacity-100"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#061224]/85 via-[#061224]/25 to-transparent" />
-                    {video.duration && (
-                      <span className="absolute top-3 right-3 px-2.5 py-1 rounded bg-[#061224]/80 backdrop-blur-sm text-[11px] font-semibold text-white tabular-nums">
-                        {video.duration}
-                      </span>
-                    )}
-                    <span className="absolute inset-0 flex items-center justify-center">
-                      <span className="w-14 h-14 rounded-full bg-white/95 group-hover:bg-[#1E5EFF] text-[#0B1F3B] group-hover:text-white flex items-center justify-center shadow-2xl transition-all duration-300 group-hover:scale-110">
-                        <Play className="w-5 h-5 fill-current ml-0.5" />
-                      </span>
-                    </span>
-                  </div>
-                  <div className="p-6 flex flex-col flex-1 gap-2">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#00B4FF]">
-                      {video.category}
-                    </p>
-                    <h3 className="text-lg font-semibold text-white group-hover:text-[#E2F1FF] transition-colors">
-                      {video.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-300/90 leading-relaxed flex-1">
-                      {video.description}
-                    </p>
-                    <div className="pt-3 mt-1 border-t border-white/10 flex items-center gap-1.5 text-xs text-slate-400">
-                      <MapPin className="w-3.5 h-3.5 text-[#00B4FF]" />
-                      <span>{video.location}</span>
-                    </div>
-                  </div>
-                </button>
+              <Reveal
+                key={video.id}
+                delay={idx * 0.08}
+                className={portrait ? 'lg:col-span-4 h-full' : 'lg:col-span-8 h-full'}
+              >
+                <VideoCard
+                  video={video}
+                  isDark={isDark}
+                  isPortrait={portrait}
+                  frameMode={portrait ? 'fill-split' : 'landscape'}
+                  onOrientationDetected={handleOrientation}
+                  onSelect={setActiveVideo}
+                />
               </Reveal>
             );
           })}
         </div>
-      </div>
+      </>
+    );
+  } else if (allPortrait) {
+    // 3+ portrait Reels — crisp vertical gallery grid
+    layout = (
+      <>
+        {headerBlock}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 items-stretch">
+          {visibleVideos.map((video, idx) => (
+            <Reveal key={video.id} delay={(idx % 3) * 0.06} className="h-full">
+              <VideoCard
+                video={video}
+                isDark={isDark}
+                isPortrait
+                frameMode="portrait"
+                onOrientationDetected={handleOrientation}
+                onSelect={setActiveVideo}
+              />
+            </Reveal>
+          ))}
+        </div>
+      </>
+    );
+  } else {
+    // 2+ landscape or 3+ mixed — balanced 2/3-col grid with atmospheric backdrop for any portrait clips
+    const gridCols =
+      visibleVideos.length === 2
+        ? 'grid-cols-1 md:grid-cols-2'
+        : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
+    layout = (
+      <>
+        {headerBlock}
+        <div className={`grid ${gridCols} gap-7 items-stretch`}>
+          {visibleVideos.map((video, idx) => (
+            <Reveal key={video.id} delay={(idx % 3) * 0.06} className="h-full">
+              <VideoCard
+                video={video}
+                isDark={isDark}
+                isPortrait={isPortraitVideo(video)}
+                frameMode="landscape"
+                onOrientationDetected={handleOrientation}
+                onSelect={setActiveVideo}
+              />
+            </Reveal>
+          ))}
+        </div>
+      </>
+    );
+  }
 
-      <VideoLightboxModal video={activeVideo} onClose={() => setActiveVideo(null)} />
-    </section>
+  return (
+    <>
+      {embedded ? (
+        <div id={id} className={embeddedClass}>
+          {layout}
+        </div>
+      ) : (
+        <section
+          id={id}
+          className={`w-full py-20 lg:py-24 relative overflow-hidden ${bandClass}`}
+        >
+          {isDark && (
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 blueprint-grid opacity-12 pointer-events-none"
+            />
+          )}
+          <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8">{layout}</div>
+        </section>
+      )}
+
+      <VideoLightboxModal
+        video={activeVideo}
+        initialVertical={activeVideo ? isPortraitVideo(activeVideo) : false}
+        onClose={() => setActiveVideo(null)}
+      />
+    </>
   );
+}
+
+/**
+ * Home Page Video Gallery — strictly displays videos assigned to `showcase`.
+ */
+export function VideoShowcaseSection() {
+  return <SectionVideosBand placement="showcase" variant="dark" id="installations" />;
 }
 
 /**

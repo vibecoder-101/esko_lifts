@@ -180,6 +180,26 @@ const mapReview = (r: Record<string, any>) => ({
   featured: r.featured,
 });
 
+const VIDEO_PLACEMENT_VALUES = [
+  'showcase',
+  'hero',
+  'story',
+  'projects',
+  'technology',
+  'doors',
+  'lifts',
+  'about',
+] as const;
+
+const isValidVideoPlacement = (value: unknown): value is (typeof VIDEO_PLACEMENT_VALUES)[number] =>
+  typeof value === 'string' && (VIDEO_PLACEMENT_VALUES as readonly string[]).includes(value);
+
+const parseSortOrder = (value: unknown, fallback = 0): number => {
+  if (value === undefined || value === null || value === '') return fallback;
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.trunc(n) : fallback;
+};
+
 const mapVideo = (r: Record<string, any>) => ({
   id: r.id,
   title: r.title,
@@ -190,6 +210,7 @@ const mapVideo = (r: Record<string, any>) => ({
   thumbnail: r.thumbnail,
   placement: r.placement,
   duration: r.duration,
+  sortOrder: Number(r.sort_order ?? 0),
   published: r.published,
   createdAt: String(r.created_at).slice(0, 10),
 });
@@ -275,7 +296,7 @@ app.get('/api/bootstrap', wrap(async (_req, res) => {
     pool.query('SELECT * FROM speed_clearances ORDER BY sort_order, id'),
     pool.query('SELECT * FROM projects ORDER BY sort_order, created_at DESC'),
     pool.query('SELECT * FROM reviews ORDER BY created_at DESC'),
-    pool.query('SELECT * FROM videos ORDER BY created_at DESC'),
+    pool.query('SELECT * FROM videos ORDER BY sort_order ASC, created_at DESC'),
   ]);
 
   res.json({
@@ -479,17 +500,67 @@ app.delete('/api/reviews/:id', requireAdmin, wrap(async (req, res) => {
 // --- ADMIN: VIDEOS CRUD ---
 app.post('/api/videos', requireAdmin, wrap(async (req, res) => {
   const b = req.body || {};
+  const url = String(b.url ?? '').trim();
+  if (!url) {
+    res.status(400).json({ error: 'Video URL is required' });
+    return;
+  }
+  const placement = b.placement ?? 'showcase';
+  if (!isValidVideoPlacement(placement)) {
+    res.status(400).json({
+      error: `Invalid placement. Allowed values: ${VIDEO_PLACEMENT_VALUES.join(', ')}`,
+    });
+    return;
+  }
+  if (b.sortOrder !== undefined && b.sortOrder !== null && b.sortOrder !== '' && !Number.isFinite(Number(b.sortOrder))) {
+    res.status(400).json({ error: 'Display order must be a valid number' });
+    return;
+  }
   const id = `vid-${Date.now()}`;
   const r = await pool.query(
-    `INSERT INTO videos (id, title, category, location, description, url, thumbnail, placement, duration, published)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
-    [id, b.title, b.category || 'Commercial Lifts', b.location || 'Hyderabad', b.description || '', b.url, b.thumbnail || '/images/hero-seamless.jpg', b.placement || 'showcase', b.duration ?? '', b.published ?? true]
+    `INSERT INTO videos (id, title, category, location, description, url, thumbnail, placement, duration, sort_order, published)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
+    [
+      id,
+      b.title,
+      b.category || 'Commercial Lifts',
+      b.location || 'Hyderabad',
+      b.description || '',
+      url,
+      b.thumbnail || '/images/hero-seamless.jpg',
+      placement,
+      b.duration ?? '',
+      parseSortOrder(b.sortOrder, 0),
+      b.published ?? true,
+    ]
   );
   res.status(201).json(mapVideo(r.rows[0]));
 }));
 
 app.put('/api/videos/:id', requireAdmin, wrap(async (req, res) => {
   const b = req.body || {};
+  if (b.placement !== undefined && b.placement !== null && !isValidVideoPlacement(b.placement)) {
+    res.status(400).json({
+      error: `Invalid placement. Allowed values: ${VIDEO_PLACEMENT_VALUES.join(', ')}`,
+    });
+    return;
+  }
+  let url: string | null = null;
+  if (b.url !== undefined && b.url !== null) {
+    url = String(b.url).trim();
+    if (!url) {
+      res.status(400).json({ error: 'Video URL cannot be empty' });
+      return;
+    }
+  }
+  let sortOrder: number | null = null;
+  if (b.sortOrder !== undefined && b.sortOrder !== null && b.sortOrder !== '') {
+    if (!Number.isFinite(Number(b.sortOrder))) {
+      res.status(400).json({ error: 'Display order must be a valid number' });
+      return;
+    }
+    sortOrder = Math.trunc(Number(b.sortOrder));
+  }
   const r = await pool.query(
     `UPDATE videos SET
       title = COALESCE($1, title),
@@ -500,9 +571,22 @@ app.put('/api/videos/:id', requireAdmin, wrap(async (req, res) => {
       thumbnail = COALESCE($6, thumbnail),
       placement = COALESCE($7, placement),
       duration = COALESCE($8, duration),
-      published = COALESCE($9, published)
-     WHERE id = $10 RETURNING *`,
-    [b.title ?? null, b.category ?? null, b.location ?? null, b.description ?? null, b.url ?? null, b.thumbnail ?? null, b.placement ?? null, b.duration ?? null, b.published ?? null, req.params.id]
+      sort_order = COALESCE($9, sort_order),
+      published = COALESCE($10, published)
+     WHERE id = $11 RETURNING *`,
+    [
+      b.title ?? null,
+      b.category ?? null,
+      b.location ?? null,
+      b.description ?? null,
+      url,
+      b.thumbnail ?? null,
+      b.placement ?? null,
+      b.duration ?? null,
+      sortOrder,
+      b.published ?? null,
+      req.params.id,
+    ]
   );
   if (r.rowCount === 0) { res.status(404).json({ error: 'Not found' }); return; }
   res.json(mapVideo(r.rows[0]));

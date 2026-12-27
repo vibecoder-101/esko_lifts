@@ -23,3 +23,6 @@ Thumbs.db
 
 # Database backups made by server/updates scripts
 server/updates/backup-*.json
+
+# Raw Instagram source clips (curated web-optimized MP4s live in public/videos/)
+public/Instagram_videos/

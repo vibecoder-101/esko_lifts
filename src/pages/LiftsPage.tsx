@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Download } from 'lucide-react';
 import PageHero from '../components/PageHero';
+import { SectionVideosBand } from '../components/ReviewsAndVideosSections';
 import { VisitingCardInlineControl } from '../components/VisitingCardSection';
 import { Reveal } from '../components/MotionPrimitives';
 import { useEskoStore } from '../context/EskoStoreContext';
@@ -138,6 +139,8 @@ export default function LiftsPage({ onOpenEnquiry }: LiftsPageProps) {
           )}
         </div>
       </section>
+
+      <SectionVideosBand placement="lifts" variant="muted" id="lift-videos" />
     </div>
   );
 }

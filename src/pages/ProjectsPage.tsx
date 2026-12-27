@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, MapPin } from 'lucide-react';
 import PageHero from '../components/PageHero';
 import { Reveal } from '../components/MotionPrimitives';
+import { SectionVideosBand } from '../components/ReviewsAndVideosSections';
 import { useEskoStore } from '../context/EskoStoreContext';
 
 interface ProjectsPageProps {
@@ -90,6 +91,8 @@ export default function ProjectsPage({ onOpenEnquiry }: ProjectsPageProps) {
           ))}
         </div>
       </section>
+
+      <SectionVideosBand placement="projects" variant="muted" id="project-videos" />
     </div>
   );
 }
