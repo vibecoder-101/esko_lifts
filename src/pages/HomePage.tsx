@@ -709,6 +709,7 @@ export default function HomePage({ onOpenEnquiry }: HomePageProps) {
                       src={storyParsed.embedUrl}
                       poster={storyVideo.thumbnail || undefined}
                       controls
+                      muted
                       playsInline
                       preload="metadata"
                       onLoadedMetadata={(e) => {

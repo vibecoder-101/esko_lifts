@@ -19,6 +19,7 @@ const ALL_TABLES = [
   'enquiries',
   'admin_users',
   'admin_sessions',
+  'media_assets',
 ];
 
 export async function enableRLS() {
@@ -57,7 +58,7 @@ export async function enableRLS() {
       `CREATE POLICY "enquiries_public_insert" ON public.enquiries FOR INSERT TO anon, authenticated WITH CHECK (true);`
     );
 
-    // 5. admin_users & admin_sessions: zero public policies (completely locked down)
+    // 5. admin_users, admin_sessions & media_assets: zero public policies (completely locked down)
 
     await client.query('COMMIT');
     console.log(`[RLS] Enabled RLS and least-privilege policies on all ${ALL_TABLES.length} tables.`);

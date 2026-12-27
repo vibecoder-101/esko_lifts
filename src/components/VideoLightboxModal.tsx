@@ -26,8 +26,8 @@ export default function VideoLightboxModal({
         onClose();
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [video, onClose]);
 
   const parsed = video ? parseVideoUrl(video.url) : null;
@@ -49,7 +49,7 @@ export default function VideoLightboxModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-[120] bg-[#061224]/92 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-[140] bg-[#061224]/92 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 20 }}
@@ -93,6 +93,7 @@ export default function VideoLightboxModal({
                   src={parsed.embedUrl}
                   controls
                   autoPlay
+                  muted
                   playsInline
                   preload="metadata"
                   poster={video.thumbnail || undefined}

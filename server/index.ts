@@ -27,21 +27,33 @@ const uploadsDir = isServerless
 fs.mkdirSync(uploadsDir, { recursive: true });
 app.use('/uploads', express.static(uploadsDir));
 
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, uploadsDir),
-  filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname) || '';
-    const safeBase = path
-      .basename(file.originalname, ext)
-      .replace(/[^a-zA-Z0-9_-]/g, '_')
-      .slice(0, 40);
-    cb(null, `${Date.now()}_${safeBase}${ext}`);
-  },
-});
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB — safely under Vercel's 4.5 MB request body limit
+const ALLOWED_UPLOAD_MIMES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/avif',
+  'image/gif',
+  'video/mp4',
+  'video/webm',
+  'video/quicktime',
+]);
+const MEDIA_ID_PATTERN = /^[a-zA-Z0-9_-]+$/;
 
 const upload = multer({
-  storage,
-  limits: { fileSize: 200 * 1024 * 1024 }, // 200 MB max video/image
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_UPLOAD_BYTES },
+  fileFilter: (_req, file, cb) => {
+    if (ALLOWED_UPLOAD_MIMES.has((file.mimetype || '').toLowerCase())) {
+      cb(null, true);
+      return;
+    }
+    const err = new Error(
+      'Unsupported file type. Upload a JPG, PNG, WebP, AVIF, GIF, MP4, WebM, or MOV file.'
+    ) as Error & { status?: number };
+    err.status = 400;
+    cb(err);
+  },
 });
 
 // --- Helpers to map snake_case Postgres rows to camelCase API objects ---
@@ -367,23 +379,125 @@ app.post('/api/auth/logout', wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
-// --- FILE UPLOADS (Videos & Images persisted on disk) ---
-// Serverless hosts wipe their disk, so an uploaded file would vanish soon after.
-const requireDisk = (_req: Request, res: Response, next: NextFunction) => {
-  if (isServerless) {
-    res.status(501).json({ error: 'This website cannot store video files. Paste a YouTube or Instagram link instead.' });
-    return;
-  }
-  next();
+// --- PERSISTENT MEDIA UPLOADS (PostgreSQL media_assets — works locally & on Vercel) ---
+const handleSingleUpload = (req: Request, res: Response, next: NextFunction) => {
+  upload.single('file')(req, res, (err: unknown) => {
+    if (!err) {
+      next();
+      return;
+    }
+    if (err instanceof multer.MulterError) {
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        res.status(413).json({
+          error:
+            'File is larger than 4 MB. Photos are auto-compressed; for larger videos, trim/compress below 4 MB or paste a YouTube/Instagram link.',
+        });
+        return;
+      }
+      res.status(400).json({ error: err.message || 'Invalid file upload' });
+      return;
+    }
+    const typed = err as Error & { status?: number };
+    res.status(typed.status === 400 ? 400 : 500).json({
+      error: typed.message || 'Could not process uploaded file',
+    });
+  });
 };
 
-app.post('/api/upload', requireAdmin, requireDisk, upload.single('file'), (req, res) => {
+app.post('/api/upload', requireAdmin, handleSingleUpload, wrap(async (req, res) => {
   if (!req.file) {
     res.status(400).json({ error: 'No file uploaded' });
     return;
   }
-  res.json({ url: `/uploads/${req.file.filename}`, filename: req.file.originalname, size: req.file.size });
-});
+  const mimeType = req.file.mimetype.toLowerCase();
+  const id = `med_${Date.now()}_${crypto.randomBytes(6).toString('hex')}`;
+  await pool.query(
+    `INSERT INTO media_assets (id, filename, mime_type, size_bytes, data)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [id, req.file.originalname, mimeType, req.file.size, req.file.buffer]
+  );
+  res.json({
+    url: `/api/media/${id}`,
+    id,
+    filename: req.file.originalname,
+    size: req.file.size,
+    mimeType,
+  });
+}));
+
+app.get('/api/media/:id', wrap(async (req, res) => {
+  const id = String(req.params.id || '');
+  if (!MEDIA_ID_PATTERN.test(id)) {
+    res.status(400).json({ error: 'Invalid media ID' });
+    return;
+  }
+  const r = await pool.query(
+    'SELECT mime_type, size_bytes, data FROM media_assets WHERE id = $1',
+    [id]
+  );
+  if (r.rowCount === 0) {
+    res.status(404).json({ error: 'Media not found' });
+    return;
+  }
+  const row = r.rows[0];
+  const buf: Buffer = row.data;
+  const total = buf.length;
+
+  res.setHeader('Content-Type', row.mime_type);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  res.setHeader('Accept-Ranges', 'bytes');
+
+  const rangeHeader = req.headers.range;
+  if (rangeHeader) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+    if (!match || (match[1] === '' && match[2] === '')) {
+      res.status(416).setHeader('Content-Range', `bytes */${total}`).end();
+      return;
+    }
+    let start: number;
+    let end: number;
+    if (match[1] === '') {
+      const suffix = Number(match[2]);
+      if (!Number.isFinite(suffix) || suffix <= 0) {
+        res.status(416).setHeader('Content-Range', `bytes */${total}`).end();
+        return;
+      }
+      start = Math.max(total - suffix, 0);
+      end = total - 1;
+    } else {
+      start = Number(match[1]);
+      end = match[2] === '' ? total - 1 : Math.min(Number(match[2]), total - 1);
+    }
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= total || start > end) {
+      res.status(416).setHeader('Content-Range', `bytes */${total}`).end();
+      return;
+    }
+    const chunk = buf.subarray(start, end + 1);
+    res.status(206);
+    res.setHeader('Content-Range', `bytes ${start}-${end}/${total}`);
+    res.setHeader('Content-Length', String(chunk.length));
+    res.send(chunk);
+    return;
+  }
+
+  res.setHeader('Content-Length', String(total));
+  res.status(200).send(buf);
+}));
+
+app.delete('/api/media/:id', requireAdmin, wrap(async (req, res) => {
+  const id = String(req.params.id || '');
+  if (!MEDIA_ID_PATTERN.test(id)) {
+    res.status(400).json({ error: 'Invalid media ID' });
+    return;
+  }
+  const r = await pool.query('DELETE FROM media_assets WHERE id = $1 RETURNING id', [id]);
+  if (r.rowCount === 0) {
+    res.status(404).json({ error: 'Media not found' });
+    return;
+  }
+  res.json({ ok: true });
+}));
 
 // --- PUBLIC ENQUIRY SUBMISSION ---
 app.post('/api/enquiries', wrap(async (req, res) => {

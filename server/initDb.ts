@@ -285,6 +285,18 @@ export async function initDatabase() {
       );
     `);
 
+    // 14. Persistent uploaded media assets (images & short videos served via /api/media/:id)
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS media_assets (
+        id TEXT PRIMARY KEY,
+        filename TEXT NOT NULL,
+        mime_type TEXT NOT NULL,
+        size_bytes INTEGER NOT NULL,
+        data BYTEA NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
+
     // --- Seed Idempotently (only insert if table is empty) ---
 
     // Site settings
