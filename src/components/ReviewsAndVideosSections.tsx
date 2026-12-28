@@ -114,8 +114,10 @@ interface VideoCardProps {
   video: VideoItem;
   isDark: boolean;
   isPortrait: boolean;
-  /** Media frame mode: 'portrait' (4:5), 'reel4' (3:4 for 4-up grid), 'landscape' (16:9), 'fill-split' (stretches to match sibling card on lg). */
-  frameMode: 'portrait' | 'reel4' | 'landscape' | 'fill-split';
+  /** Media frame mode: 'portrait' (4:5), 'reel4' (3:4 for 4-up grid), 'reel5' (3:4 compact for 5-up/10-up grid), 'landscape' (16:9), 'fill-split' (stretches to match sibling card on lg). */
+  frameMode: 'portrait' | 'reel4' | 'reel5' | 'landscape' | 'fill-split';
+  /** Tighter card padding/typography for dense 4-col and 5-col gallery rows. */
+  compact?: boolean;
   /** Enables smooth muted looping inline preview playback (used on Home Installations). */
   autoPlayInline?: boolean;
   /** Temporarily pauses inline playback (e.g. while the lightbox modal is open). */
@@ -129,6 +131,7 @@ function VideoCard({
   isDark,
   isPortrait,
   frameMode,
+  compact = false,
   autoPlayInline = false,
   paused = false,
   onOrientationDetected,
@@ -174,11 +177,12 @@ function VideoCard({
   const mediaBoxClass =
     frameMode === 'fill-split'
       ? 'relative aspect-[4/5] lg:aspect-auto lg:flex-1 lg:min-h-[380px] overflow-hidden bg-[#061224]'
-      : frameMode === 'reel4'
+      : frameMode === 'reel4' || frameMode === 'reel5'
       ? 'relative aspect-[3/4] overflow-hidden bg-[#061224]'
       : frameMode === 'portrait'
       ? 'relative aspect-[4/5] overflow-hidden bg-[#061224]'
       : 'relative aspect-video overflow-hidden bg-[#061224]';
+  const isCompact = compact || frameMode === 'reel5';
 
   // Use atmospheric blurred backdrop when a portrait Reel sits in a landscape slot (never chop heads/doors).
   const needsBackdrop = isPortrait && frameMode === 'landscape';
@@ -253,13 +257,21 @@ function VideoCard({
         <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#061224]/75 via-transparent to-[#061224]/18 pointer-events-none" />
 
         {isPortrait && (
-          <span className="absolute top-3.5 left-3.5 z-20 px-2.5 py-1 rounded-full bg-[#061224]/72 backdrop-blur-sm border border-white/15 text-[10px] font-bold uppercase tracking-[0.16em] text-white/90">
+          <span
+            className={`absolute z-20 px-2.5 py-1 rounded-full bg-[#061224]/72 backdrop-blur-sm border border-white/15 text-[10px] font-bold uppercase tracking-[0.16em] text-white/90 ${
+              isCompact ? 'top-2.5 left-2.5' : 'top-3.5 left-3.5'
+            }`}
+          >
             Reel
           </span>
         )}
 
         {video.duration && (
-          <span className="absolute top-3.5 right-3.5 z-20 px-2.5 py-1 rounded-md bg-[#061224]/78 backdrop-blur-sm border border-white/10 text-[11px] font-semibold text-white tabular-nums">
+          <span
+            className={`absolute z-20 px-2.5 py-1 rounded-md bg-[#061224]/78 backdrop-blur-sm border border-white/10 text-[11px] font-semibold text-white tabular-nums ${
+              isCompact ? 'top-2.5 right-2.5' : 'top-3.5 right-3.5'
+            }`}
+          >
             {video.duration}
           </span>
         )}
@@ -271,14 +283,22 @@ function VideoCard({
           </span>
         ) : (
           <span className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
-            <span className="w-14 h-14 rounded-full bg-white/95 group-hover:bg-[#1E5EFF] text-[#0B1F3B] group-hover:text-white flex items-center justify-center shadow-[0_14px_34px_-8px_rgba(6,18,36,0.65)] transition-all duration-300 group-hover:scale-110">
-              <Play className="w-5 h-5 fill-current ml-0.5" />
+            <span
+              className={`${
+                isCompact ? 'w-12 h-12' : 'w-14 h-14'
+              } rounded-full bg-white/95 group-hover:bg-[#1E5EFF] text-[#0B1F3B] group-hover:text-white flex items-center justify-center shadow-[0_14px_34px_-8px_rgba(6,18,36,0.65)] transition-all duration-300 group-hover:scale-110`}
+            >
+              <Play className={`${isCompact ? 'w-4 h-4' : 'w-5 h-5'} fill-current ml-0.5`} />
             </span>
           </span>
         )}
       </div>
 
-      <div className={`${frameMode === 'reel4' ? 'p-5 xl:p-6' : 'p-5 sm:p-6'} flex flex-col flex-1 gap-2 shrink-0`}>
+      <div
+        className={`${
+          isCompact ? 'p-4 gap-1.5' : frameMode === 'reel4' ? 'p-5 xl:p-6 gap-2' : 'p-5 sm:p-6 gap-2'
+        } flex flex-col flex-1 shrink-0`}
+      >
         <p
           className={`text-[10px] font-bold uppercase tracking-[0.18em] ${
             isDark ? 'text-[#00B4FF]' : 'text-[#1E5EFF]'
@@ -287,7 +307,13 @@ function VideoCard({
           {video.category}
         </p>
         <h3
-          className={`${frameMode === 'reel4' ? 'text-base sm:text-[17px]' : 'text-lg'} font-semibold leading-snug transition-colors ${
+          className={`${
+            isCompact
+              ? 'text-[15px] line-clamp-2'
+              : frameMode === 'reel4'
+              ? 'text-base sm:text-[17px]'
+              : 'text-lg'
+          } font-semibold leading-snug transition-colors ${
             isDark
               ? 'text-white group-hover:text-[#E2F1FF]'
               : 'text-[#0B1F3B] group-hover:text-[#1E5EFF]'
@@ -297,7 +323,9 @@ function VideoCard({
         </h3>
         {video.description && (
           <p
-            className={`text-xs sm:text-sm leading-relaxed flex-1 line-clamp-2 ${
+            className={`${
+              isCompact ? 'text-xs' : 'text-xs sm:text-sm'
+            } leading-relaxed flex-1 line-clamp-2 ${
               isDark ? 'text-slate-300/90' : 'text-slate-600'
             }`}
           >
@@ -341,12 +369,27 @@ export function SectionVideosBand({
   const { videos } = useEskoStore();
   const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
   const [orientations, setOrientations] = useState<Record<string, boolean>>({});
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
-  const visibleVideos = videos
+  const placementVideos = videos
     .filter((v) => v.published && v.placement === placement)
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 
-  if (visibleVideos.length === 0) return null;
+  if (placementVideos.length === 0) return null;
+
+  const categories = Array.from(
+    new Set(placementVideos.map((v) => v.category).filter(Boolean))
+  );
+  const showCategoryFilters =
+    placement === 'projects' && placementVideos.length >= 4 && categories.length >= 2;
+  const activeCategory =
+    showCategoryFilters && selectedCategory !== 'All' && categories.includes(selectedCategory)
+      ? selectedCategory
+      : 'All';
+  const visibleVideos =
+    activeCategory === 'All'
+      ? placementVideos
+      : placementVideos.filter((v) => v.category === activeCategory);
 
   const isDark = variant === 'dark';
   const defaults = DEFAULT_BAND_COPY[placement];
@@ -364,12 +407,13 @@ export function SectionVideosBand({
     orientations[v.id] ?? parseVideoUrl(v.url).vertical;
 
   const isShowcase = placement === 'showcase';
+  const count = visibleVideos.length;
   const portraitCount = visibleVideos.filter(isPortraitVideo).length;
-  const landscapeCount = visibleVideos.length - portraitCount;
-  const allPortrait = portraitCount === visibleVideos.length;
-  const isFourUpPortrait = allPortrait && visibleVideos.length >= 4;
-  const isMixedPair =
-    visibleVideos.length === 2 && portraitCount === 1 && landscapeCount === 1;
+  const landscapeCount = count - portraitCount;
+  const allPortrait = portraitCount === count;
+  const isMixedPair = count === 2 && portraitCount === 1 && landscapeCount === 1;
+  const isWideContainer =
+    placementVideos.length >= 5 || (allPortrait && placementVideos.length >= 4);
 
   const bandClass =
     variant === 'dark'
@@ -387,32 +431,89 @@ export function SectionVideosBand({
 
   const headerBlock = (
     <div
-      className={`flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-6 border-b ${
+      className={`${showCategoryFilters ? 'mb-7 pb-6' : 'mb-12 pb-6'} border-b ${
         isDark ? 'border-white/12' : 'border-slate-200/90'
       }`}
     >
-      <div>
-        <Eyebrow tone={isDark ? 'dark' : 'light'} className="mb-3">
-          {resolvedEyebrow}
-        </Eyebrow>
-        <h2
-          className={`text-3xl sm:text-5xl font-semibold leading-[1.08] ${
-            isDark ? 'text-white' : 'text-[#0B1F3B]'
-          }`}
-        >
-          <TextLineReveal>{resolvedTitle}</TextLineReveal>
-        </h2>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <Eyebrow tone={isDark ? 'dark' : 'light'} className="mb-3">
+            {resolvedEyebrow}
+          </Eyebrow>
+          <h2
+            className={`text-3xl sm:text-5xl font-semibold leading-[1.08] ${
+              isDark ? 'text-white' : 'text-[#0B1F3B]'
+            }`}
+          >
+            <TextLineReveal>{resolvedTitle}</TextLineReveal>
+          </h2>
+        </div>
+        <div className="flex flex-col items-start md:items-end gap-3.5 max-w-md">
+          <p
+            className={`text-sm leading-relaxed md:text-right ${
+              isDark ? 'text-slate-300' : 'text-slate-600'
+            }`}
+          >
+            {resolvedDescription}
+          </p>
+          {isShowcase && <SocialFollowButtons tone={isDark ? 'dark' : 'light'} showArrow />}
+          {placement === 'projects' && placementVideos.length >= 4 && (
+            <span
+              className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold tabular-nums border ${
+                isDark
+                  ? 'bg-white/[0.06] border-white/15 text-slate-200'
+                  : 'bg-white border-slate-200 text-[#0B1F3B]'
+              }`}
+            >
+              {placementVideos.length} project videos
+            </span>
+          )}
+        </div>
       </div>
-      <div className="flex flex-col items-start md:items-end gap-3.5 max-w-md">
-        <p
-          className={`text-sm leading-relaxed md:text-right ${
-            isDark ? 'text-slate-300' : 'text-slate-600'
-          }`}
+
+      {showCategoryFilters && (
+        <div
+          className="mt-6 flex flex-wrap gap-2"
+          role="group"
+          aria-label="Filter project videos by lift category"
         >
-          {resolvedDescription}
-        </p>
-        {isShowcase && <SocialFollowButtons tone={isDark ? 'dark' : 'light'} showArrow />}
-      </div>
+          {(['All', ...categories] as string[]).map((cat) => {
+            const active = activeCategory === cat;
+            const catCount =
+              cat === 'All'
+                ? placementVideos.length
+                : placementVideos.filter((v) => v.category === cat).length;
+            return (
+              <button
+                key={cat}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSelectedCategory(cat)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#1E5EFF] text-white border-[#1E5EFF] shadow-sm'
+                    : isDark
+                    ? 'bg-white/[0.05] text-slate-200 border-white/15 hover:border-[#00B4FF]/60'
+                    : 'bg-white text-slate-700 border-slate-200 hover:border-[#1E5EFF]/50 hover:text-[#0B1F3B]'
+                }`}
+              >
+                <span>{cat}</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
+                    active
+                      ? 'bg-white/20 text-white'
+                      : isDark
+                      ? 'bg-white/10 text-slate-300'
+                      : 'bg-slate-100 text-slate-600'
+                  }`}
+                >
+                  {catCount}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 
@@ -596,8 +697,63 @@ export function SectionVideosBand({
         </div>
       </>
     );
-  } else if (isFourUpPortrait) {
-    // 4+ portrait Reels — spacious 4-column desktop showcase playing continuously side by side
+  } else if (allPortrait && (count === 5 || count >= 10)) {
+    // 5 or 10+ portrait Reels — crisp symmetrical 5-column desktop gallery (2×5 at 10, zero orphans!)
+    layout = (
+      <>
+        {headerBlock}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 xl:gap-6 items-stretch">
+          {visibleVideos.map((video, idx) => (
+            <Reveal key={video.id} delay={(idx % 5) * 0.04} className="h-full">
+              <VideoCard
+                video={video}
+                isDark={isDark}
+                isPortrait
+                frameMode="reel5"
+                compact
+                autoPlayInline={isShowcase}
+                paused={Boolean(activeVideo)}
+                onOrientationDetected={handleOrientation}
+                onSelect={setActiveVideo}
+              />
+            </Reveal>
+          ))}
+        </div>
+      </>
+    );
+  } else if (allPortrait && count === 7) {
+    // 7 portrait Reels — balanced 3 + 4 edge-to-edge layout (zero orphans)
+    layout = (
+      <>
+        {headerBlock}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5 xl:gap-6 items-stretch">
+          {visibleVideos.map((video, idx) => {
+            const topRow = idx < 3;
+            return (
+              <Reveal
+                key={video.id}
+                delay={(idx % 4) * 0.04}
+                className={`${topRow ? 'lg:col-span-4' : 'lg:col-span-3'} h-full`}
+              >
+                <VideoCard
+                  video={video}
+                  isDark={isDark}
+                  isPortrait
+                  frameMode={topRow ? 'portrait' : 'reel4'}
+                  compact={!topRow}
+                  autoPlayInline={isShowcase}
+                  paused={Boolean(activeVideo)}
+                  onOrientationDetected={handleOrientation}
+                  onSelect={setActiveVideo}
+                />
+              </Reveal>
+            );
+          })}
+        </div>
+      </>
+    );
+  } else if (allPortrait && (count === 4 || count === 8)) {
+    // 4 or 8 portrait Reels — spacious 4-column desktop showcase (1×4 or 2×4, continuous autoplay on Home only)
     layout = (
       <>
         {headerBlock}
@@ -620,7 +776,7 @@ export function SectionVideosBand({
       </>
     );
   } else if (allPortrait) {
-    // 3 portrait Reels — crisp vertical gallery grid
+    // 3, 6, or 9 portrait Reels — crisp symmetrical 3-column gallery (1×3, 2×3, 3×3)
     layout = (
       <>
         {headerBlock}
@@ -642,23 +798,96 @@ export function SectionVideosBand({
         </div>
       </>
     );
+  } else if (count === 10) {
+    // 10 landscape/mixed videos — magazine-grade 2 featured + 4 + 4 (zero orphans, blurred backdrop for any portrait clips)
+    layout = (
+      <>
+        {headerBlock}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5 xl:gap-6 items-stretch">
+          {visibleVideos.map((video, idx) => {
+            const featured = idx < 2;
+            return (
+              <Reveal
+                key={video.id}
+                delay={(idx % 4) * 0.04}
+                className={`${featured ? 'lg:col-span-6' : 'lg:col-span-3'} h-full`}
+              >
+                <VideoCard
+                  video={video}
+                  isDark={isDark}
+                  isPortrait={isPortraitVideo(video)}
+                  frameMode="landscape"
+                  compact={!featured}
+                  autoPlayInline={isShowcase}
+                  paused={Boolean(activeVideo)}
+                  onOrientationDetected={handleOrientation}
+                  onSelect={setActiveVideo}
+                />
+              </Reveal>
+            );
+          })}
+        </div>
+      </>
+    );
+  } else if (count === 5 || count === 7) {
+    // 5 = 2 + 3; 7 = 3 + 4 — balanced edge-to-edge landscape/mixed rows (zero orphans)
+    const firstRowCount = count === 5 ? 2 : 3;
+    const gridClass = count === 5 ? 'lg:grid-cols-6' : 'lg:grid-cols-12';
+    layout = (
+      <>
+        {headerBlock}
+        <div className={`grid grid-cols-1 sm:grid-cols-2 ${gridClass} gap-6 items-stretch`}>
+          {visibleVideos.map((video, idx) => {
+            const firstRow = idx < firstRowCount;
+            const span =
+              count === 5
+                ? firstRow
+                  ? 'lg:col-span-3'
+                  : 'lg:col-span-2'
+                : firstRow
+                ? 'lg:col-span-4'
+                : 'lg:col-span-3';
+            return (
+              <Reveal key={video.id} delay={(idx % 4) * 0.04} className={`${span} h-full`}>
+                <VideoCard
+                  video={video}
+                  isDark={isDark}
+                  isPortrait={isPortraitVideo(video)}
+                  frameMode="landscape"
+                  compact={count === 7 && !firstRow}
+                  autoPlayInline={isShowcase}
+                  paused={Boolean(activeVideo)}
+                  onOrientationDetected={handleOrientation}
+                  onSelect={setActiveVideo}
+                />
+              </Reveal>
+            );
+          })}
+        </div>
+      </>
+    );
   } else {
-    // 2+ landscape or 3+ mixed — balanced 2/3-col grid with atmospheric backdrop for any portrait clips
+    // 2, 3, 4 (2×2), 6 (2×3), 8 (2×4), 9 (3×3), or 11+ landscape/mixed — crisp symmetrical grid
     const gridCols =
-      visibleVideos.length === 2
+      count === 2 || count === 4
         ? 'grid-cols-1 md:grid-cols-2'
+        : count === 8
+        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+        : count > 10
+        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
         : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
     layout = (
       <>
         {headerBlock}
-        <div className={`grid ${gridCols} gap-7 items-stretch`}>
+        <div className={`grid ${gridCols} gap-6 xl:gap-7 items-stretch`}>
           {visibleVideos.map((video, idx) => (
-            <Reveal key={video.id} delay={(idx % 3) * 0.06} className="h-full">
+            <Reveal key={video.id} delay={(idx % 4) * 0.05} className="h-full">
               <VideoCard
                 video={video}
                 isDark={isDark}
                 isPortrait={isPortraitVideo(video)}
                 frameMode="landscape"
+                compact={count === 8 || count > 10}
                 autoPlayInline={isShowcase}
                 paused={Boolean(activeVideo)}
                 onOrientationDetected={handleOrientation}
@@ -681,7 +910,7 @@ export function SectionVideosBand({
         <section
           id={id}
           className={`w-full scroll-mt-20 relative overflow-hidden ${
-            isFourUpPortrait ? 'py-24 lg:py-32' : 'py-20 lg:py-24'
+            isWideContainer ? 'py-24 lg:py-32' : 'py-20 lg:py-24'
           } ${bandClass}`}
         >
           {isDark && (
@@ -692,7 +921,7 @@ export function SectionVideosBand({
           )}
           <div
             className={`relative z-10 mx-auto ${
-              isFourUpPortrait
+              isWideContainer
                 ? 'max-w-[1520px] px-6 sm:px-10 lg:px-12'
                 : 'max-w-7xl px-5 sm:px-8'
             }`}
