@@ -2,9 +2,11 @@ import { useMemo, useState, type DragEvent } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  ExternalLink,
   Eye,
   EyeOff,
   Film,
+  Info,
   Link2,
   Loader2,
   Play,
@@ -87,6 +89,22 @@ export default function VideosTab() {
     for (const v of videos) map[v.placement] = (map[v.placement] || 0) + 1;
     return map;
   }, [videos]);
+
+  /** Published video IDs ordered per placement so we can flag active vs backup on single-slot sections. */
+  const publishedByPlacement = useMemo(() => {
+    const map = {} as Record<VideoPlacement, VideoItem[]>;
+    for (const p of VIDEO_PLACEMENTS) map[p.value] = [];
+    for (const v of sortedVideos) {
+      if (v.published) map[v.placement].push(v);
+    }
+    return map;
+  }, [sortedVideos]);
+
+  const activePlacementMeta =
+    activeFilter === 'all' ? null : getPlacementMeta(activeFilter);
+  const activePublishedCount = activePlacementMeta
+    ? publishedByPlacement[activePlacementMeta.value].length
+    : 0;
 
   const filteredVideos = useMemo(
     () =>
@@ -250,6 +268,13 @@ export default function VideosTab() {
   };
 
   const draftPlacementMeta = draft ? getPlacementMeta(draft.placement) : null;
+  const draftOtherPublishedCount = draft
+    ? publishedByPlacement[draft.placement].filter((v) => v.id !== draft.id).length
+    : 0;
+  const draftExceedsCapacity =
+    Boolean(draft && draftPlacementMeta) &&
+    draft!.published &&
+    draftOtherPublishedCount >= draftPlacementMeta!.recommendedMax;
   const draftIsNonDirectHero =
     Boolean(draft) &&
     draft!.placement === 'hero' &&
@@ -264,7 +289,7 @@ export default function VideosTab() {
           <button type="button" onClick={openNew} className={primaryButton}>
             <Plus className="w-4 h-4" /> Add video
           </button>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 leading-snug max-w-md">
             Use the <span className="font-semibold text-[#0B1F3B]">Show on…</span> switcher on any card to move videos between pages instantly.
           </p>
         </div>
@@ -291,22 +316,30 @@ export default function VideosTab() {
 
           {VIDEO_PLACEMENTS.map((p) => {
             const active = activeFilter === p.value;
+            const pubCount = publishedByPlacement[p.value].length;
+            const over = pubCount > p.recommendedMax;
             return (
               <button
                 key={p.value}
                 type="button"
                 onClick={() => setActiveFilter(p.value)}
-                title={p.description}
+                title={`${p.description} (${pubCount}/${p.recommendedMax} published)`}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#1E5EFF] text-white border-[#1E5EFF]'
+                    : over
+                    ? 'bg-amber-50 text-amber-900 border-amber-300 hover:border-amber-400'
                     : 'bg-white text-slate-600 border-slate-200 hover:border-[#1E5EFF] hover:text-[#0B1F3B]'
                 }`}
               >
                 <span>{p.shortLabel}</span>
                 <span
                   className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
-                    active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                    active
+                      ? 'bg-white/20 text-white'
+                      : over
+                      ? 'bg-amber-200/80 text-amber-900'
+                      : 'bg-slate-100 text-slate-600'
                   }`}
                 >
                   {counts[p.value] || 0}
@@ -315,11 +348,72 @@ export default function VideosTab() {
             );
           })}
         </div>
+
+        {/* Active Section Space & Where-to-Find Banner */}
+        {activePlacementMeta && (() => {
+          const isOver = activePublishedCount > activePlacementMeta.recommendedMax;
+          const isFull = activePublishedCount === activePlacementMeta.recommendedMax;
+          return (
+            <div
+              className={`rounded-xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                isOver
+                  ? 'bg-amber-50 border-amber-200 text-amber-900'
+                  : 'bg-[#FAFBFD] border-slate-200/90 text-slate-700'
+              }`}
+            >
+              <div className="flex items-start gap-2.5 min-w-0">
+                {isOver ? (
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+                ) : (
+                  <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#1E5EFF]" />
+                )}
+                <div className="space-y-0.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold text-[#0B1F3B]">
+                      {activePlacementMeta.label}
+                    </span>
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
+                        isOver
+                          ? 'bg-amber-200/80 text-amber-900'
+                          : isFull
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-slate-200/70 text-slate-700'
+                      }`}
+                    >
+                      {activePublishedCount} / {activePlacementMeta.recommendedMax}{' '}
+                      {activePlacementMeta.recommendedMax === 1 ? 'slot used' : 'recommended'}
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed">
+                    {isOver
+                      ? `More than ${activePlacementMeta.recommendedMax} published ${
+                          activePlacementMeta.recommendedMax === 1 ? 'video is' : 'videos are'
+                        } assigned here. ${activePlacementMeta.layoutHint}`
+                      : activePlacementMeta.layoutHint}{' '}
+                    <span className="text-slate-500">
+                      Where to view: {activePlacementMeta.whereToFind}
+                    </span>
+                  </p>
+                </div>
+              </div>
+              <a
+                href={activePlacementMeta.livePath}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#1E5EFF] text-xs font-semibold text-[#0B1F3B] shrink-0 self-start sm:self-center transition-colors"
+              >
+                <span>Open {activePlacementMeta.section}</span>
+                <ExternalLink className="w-3 h-3 text-[#1E5EFF]" />
+              </a>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Filtered Empty State */}
       {filteredVideos.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
+        <div className="bg-white rounded-2xl border border-dashed border-slate-300 px-6 py-12 sm:py-14 text-center">
           <div className="w-12 h-12 rounded-xl bg-[#F3F5F8] text-[#1E5EFF] flex items-center justify-center mx-auto mb-3">
             <Film className="w-6 h-6" />
           </div>
@@ -327,9 +421,23 @@ export default function VideosTab() {
             No videos assigned to{' '}
             {activeFilter === 'all' ? 'the website yet' : VIDEO_PLACEMENT_LABEL[activeFilter]}
           </p>
-          <p className="text-xs text-slate-500 mt-1">
-            Add a new video or move an existing one here using its inline section switcher.
+          <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto leading-relaxed">
+            {activePlacementMeta
+              ? `${activePlacementMeta.layoutHint} Add one below or move an existing video here using its inline section switcher.`
+              : 'Add your first video to display it dynamically across the website.'}
           </p>
+          <button
+            type="button"
+            onClick={openNew}
+            className={`${primaryButton} mt-5`}
+          >
+            <Plus className="w-4 h-4" />
+            <span>
+              {activePlacementMeta
+                ? `Add video to ${activePlacementMeta.shortLabel}`
+                : 'Add video'}
+            </span>
+          </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -338,6 +446,9 @@ export default function VideosTab() {
             const placementMeta = getPlacementMeta(v.placement);
             const nonDirectHero =
               v.placement === 'hero' && parseVideoUrl(v.url).type !== 'direct';
+            const slotRank = publishedByPlacement[v.placement].findIndex((x) => x.id === v.id);
+            const isBackupSlot =
+              Boolean(placementMeta.singleSlot) && v.published && slotRank > 0;
             return (
               <article
                 key={v.id}
@@ -379,11 +490,15 @@ export default function VideosTab() {
                   <span className="absolute inset-0 z-[2] m-auto w-11 h-11 rounded-full bg-white/95 group-hover:bg-[#1E5EFF] text-[#0B1F3B] group-hover:text-white flex items-center justify-center shadow-lg transition-colors">
                     <Play className="w-4 h-4 fill-current ml-0.5" />
                   </span>
-                  {!v.published && (
+                  {!v.published ? (
                     <span className="absolute bottom-3 left-3 z-[2] px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold uppercase tracking-wider">
                       Hidden
                     </span>
-                  )}
+                  ) : isBackupSlot ? (
+                    <span className="absolute bottom-3 left-3 z-[2] px-2.5 py-0.5 rounded-full bg-amber-500/95 text-white text-[10px] font-bold uppercase tracking-wider">
+                      Backup · not shown
+                    </span>
+                  ) : null}
                 </button>
 
                 <div className="p-5 flex-1 flex flex-col gap-3">
@@ -406,12 +521,15 @@ export default function VideosTab() {
                       onChange={(e) => movePlacement(v, e.target.value as VideoPlacement)}
                       className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-[#FAFBFD] text-xs font-semibold text-[#0B1F3B] outline-none focus:border-[#1E5EFF] focus:ring-2 focus:ring-[#1E5EFF]/15 cursor-pointer disabled:opacity-60"
                     >
-                      {VIDEO_PLACEMENTS.map((p) => (
-                        <option key={p.value} value={p.value}>
-                          {p.label}
-                          {p.directOnly ? ' (MP4 only)' : ''}
-                        </option>
-                      ))}
+                      {VIDEO_PLACEMENTS.map((p) => {
+                        const used = publishedByPlacement[p.value].filter((x) => x.id !== v.id).length;
+                        const status = used >= p.recommendedMax ? 'full' : `${used}/${p.recommendedMax}`;
+                        return (
+                          <option key={p.value} value={p.value}>
+                            {p.label} ({status}){p.directOnly ? ' · MP4 only' : ''}
+                          </option>
+                        );
+                      })}
                     </select>
                   </label>
 
@@ -644,14 +762,29 @@ export default function VideosTab() {
               onChange={(e) => set({ placement: e.target.value as VideoPlacement })}
               className={inputClass}
             >
-              {VIDEO_PLACEMENTS.map((p) => (
-                <option key={p.value} value={p.value}>
-                  {p.label}
-                  {p.directOnly ? ' (direct MP4 only)' : ''}
-                </option>
-              ))}
+              {VIDEO_PLACEMENTS.map((p) => {
+                const used = publishedByPlacement[p.value].filter((x) => x.id !== draft.id).length;
+                const status = used >= p.recommendedMax ? `${used}/${p.recommendedMax} full` : `${used}/${p.recommendedMax}`;
+                return (
+                  <option key={p.value} value={p.value}>
+                    {p.label} ({status}){p.directOnly ? ' · MP4 only' : ''}
+                  </option>
+                );
+              })}
             </select>
           </Field>
+
+          {draftExceedsCapacity && draftPlacementMeta && (
+            <div className="sm:col-span-2 flex items-start gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+              <span>
+                <strong>Heads up:</strong> {draftPlacementMeta.shortLabel} already has{' '}
+                {draftOtherPublishedCount} published{' '}
+                {draftOtherPublishedCount === 1 ? 'video' : 'videos'} (recommended max:{' '}
+                {draftPlacementMeta.recommendedMax}). {draftPlacementMeta.layoutHint}
+              </span>
+            </div>
+          )}
 
           {draftIsNonDirectHero && (
             <div className="sm:col-span-2 flex items-start gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800">

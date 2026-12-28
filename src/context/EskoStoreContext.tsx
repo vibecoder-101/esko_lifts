@@ -77,6 +77,16 @@ export interface VideoPlacementMeta {
   shortLabel: string;
   section: string;
   description: string;
+  /** How many published videos fit cleanly in this section's current layout. */
+  recommendedMax: number;
+  /** True when the website only displays the #1 published video in this slot. */
+  singleSlot?: boolean;
+  /** Clear guidance shown to admins about space available on the page. */
+  layoutHint: string;
+  /** Public route where admins can inspect the assigned video(s). */
+  livePath: string;
+  /** Short hint explaining exactly where to find the video on that page. */
+  whereToFind: string;
   directOnly?: boolean;
 }
 
@@ -87,6 +97,10 @@ export const VIDEO_PLACEMENTS: readonly VideoPlacementMeta[] = [
     shortLabel: 'Installations',
     section: 'Home',
     description: 'Featured project reels inside the Watch Our Installations band on the home page.',
+    recommendedMax: 4,
+    layoutHint: '4 videos fill one clean, continuously playing row on the homepage.',
+    livePath: '/#installations',
+    whereToFind: 'Scroll to “Watch Our Installations” on the Home page.',
   },
   {
     value: 'hero',
@@ -94,6 +108,11 @@ export const VIDEO_PLACEMENTS: readonly VideoPlacementMeta[] = [
     shortLabel: 'Hero BG',
     section: 'Home',
     description: 'Muted looping background film behind the home hero (direct MP4/WebM file only).',
+    recommendedMax: 1,
+    singleSlot: true,
+    layoutHint: 'Only 1 video plays at a time behind the Home hero. Extra videos stay saved as backups.',
+    livePath: '/',
+    whereToFind: 'Plays automatically as the background of the top Home hero.',
     directOnly: true,
   },
   {
@@ -102,6 +121,11 @@ export const VIDEO_PLACEMENTS: readonly VideoPlacementMeta[] = [
     shortLabel: 'Brand Story',
     section: 'Home',
     description: 'Plays inside the Brand Film & Story modal opened from the home page hero.',
+    recommendedMax: 1,
+    singleSlot: true,
+    layoutHint: 'Only 1 video plays inside the Brand Film & Story popup. Extra videos stay saved as backups.',
+    livePath: '/',
+    whereToFind: 'On the Home page hero, click the “Brand Film & Story” button beside “Explore Our Lifts”.',
   },
   {
     value: 'projects',
@@ -109,6 +133,10 @@ export const VIDEO_PLACEMENTS: readonly VideoPlacementMeta[] = [
     shortLabel: 'Projects',
     section: 'Projects',
     description: 'On-site progress, shaft build, and commissioning clips on the Projects page.',
+    recommendedMax: 4,
+    layoutHint: 'Best with 2–4 videos (2 show side-by-side; 3–4 form a balanced grid).',
+    livePath: '/projects',
+    whereToFind: 'Scroll to “From the Job Site” on the Projects page.',
   },
   {
     value: 'technology',
@@ -116,6 +144,10 @@ export const VIDEO_PLACEMENTS: readonly VideoPlacementMeta[] = [
     shortLabel: 'Technology',
     section: 'Technology',
     description: 'Drive motors, machine rooms, and mechanism walkthroughs on the Technology page.',
+    recommendedMax: 2,
+    layoutHint: 'Best with 2 videos (landscape + portrait split on Technology).',
+    livePath: '/technology#engineering-videos',
+    whereToFind: 'Click “05 Videos” in the Technology page navigation bar.',
   },
   {
     value: 'doors',
@@ -123,6 +155,10 @@ export const VIDEO_PLACEMENTS: readonly VideoPlacementMeta[] = [
     shortLabel: 'Doors',
     section: 'Doors',
     description: 'Door operation and cabin interior showcases on the Doors page.',
+    recommendedMax: 3,
+    layoutHint: 'Best with 1–3 videos (1 shows featured; 2–3 form a balanced row).',
+    livePath: '/doors',
+    whereToFind: 'Scroll to “Door Operation Walkthrough” below the door catalogue.',
   },
   {
     value: 'lifts',
@@ -130,6 +166,10 @@ export const VIDEO_PLACEMENTS: readonly VideoPlacementMeta[] = [
     shortLabel: 'Lifts',
     section: 'Lifts',
     description: 'Lift category walkthroughs shown on the Lifts catalog page.',
+    recommendedMax: 3,
+    layoutHint: 'Best with 1–3 videos. Section stays hidden automatically when empty.',
+    livePath: '/lifts',
+    whereToFind: 'Scroll to “Elevators in Motion” on the Lifts page.',
   },
   {
     value: 'about',
@@ -137,6 +177,10 @@ export const VIDEO_PLACEMENTS: readonly VideoPlacementMeta[] = [
     shortLabel: 'About',
     section: 'About',
     description: 'Team fieldwork and steel shaft fabrication clips on the About page.',
+    recommendedMax: 2,
+    layoutHint: 'Best with 1–2 videos between Workflow and Offices & Contact.',
+    livePath: '/about',
+    whereToFind: 'Scroll to “Built On Site by Our Team” on the About page.',
   },
 ] as const;
 
