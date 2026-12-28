@@ -14,10 +14,10 @@ interface EskoIntroLoaderProps {
 
 const LOGO_WIDTH = 1133;
 
-const ASSEMBLED_MS = 2250;
+const ASSEMBLED_MS = 2200;
 const MAX_DATA_WAIT_MS = 1500;
 const REVEAL_AFTER_OPEN_MS = 180;
-const EXIT_MS = 850;
+const EXIT_MS = 900;
 
 const subpaths = (d: string) => d.match(/M[^Z]+Z/g) ?? [];
 
@@ -129,13 +129,6 @@ export default function EskoIntroLoader({ onReveal, onComplete }: EskoIntroLoade
             <rect x="0" y="368" width={LOGO_WIDTH} height="116" />
           </clipPath>
         </defs>
-        <line
-          className="esko-intro__rail"
-          x1="655"
-          x2="655"
-          y1={244 - travel}
-          y2={244 + travel}
-        />
         <g clipPath="url(#intro-word-clip)">
           <Rise d={O.join('')} fill={LOGO_COLORS.eskoBlue} delay={950} />
           <Rise d={K} fill={LOGO_COLORS.eskoBlue} delay={1010} />
