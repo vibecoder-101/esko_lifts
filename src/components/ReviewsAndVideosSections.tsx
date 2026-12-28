@@ -9,6 +9,7 @@ import {
   type VideoPlacement,
 } from '../context/EskoStoreContext';
 import { Eyebrow, Reveal, TextLineReveal } from './MotionPrimitives';
+import { SocialFollowButtons } from './SocialLinks';
 import VideoLightboxModal from './VideoLightboxModal';
 
 export interface SectionVideosBandProps {
@@ -402,13 +403,16 @@ export function SectionVideosBand({
           <TextLineReveal>{resolvedTitle}</TextLineReveal>
         </h2>
       </div>
-      <p
-        className={`text-sm max-w-md leading-relaxed ${
-          isDark ? 'text-slate-300' : 'text-slate-600'
-        }`}
-      >
-        {resolvedDescription}
-      </p>
+      <div className="flex flex-col items-start md:items-end gap-3.5 max-w-md">
+        <p
+          className={`text-sm leading-relaxed md:text-right ${
+            isDark ? 'text-slate-300' : 'text-slate-600'
+          }`}
+        >
+          {resolvedDescription}
+        </p>
+        {isShowcase && <SocialFollowButtons tone={isDark ? 'dark' : 'light'} showArrow />}
+      </div>
     </div>
   );
 

@@ -3,6 +3,7 @@ import { ArrowRight, Download, Mail, MapPin, Phone } from 'lucide-react';
 import { useEskoStore } from '../context/EskoStoreContext';
 import EskoLogoVector from './EskoLogoVector';
 import { WhatsAppIcon } from './WhatsApp';
+import { SocialFollowButtons } from './SocialLinks';
 import { useContact } from '../lib/contact';
 import { VisitingCardInlineControl } from './VisitingCardSection';
 
@@ -15,8 +16,6 @@ export default function Footer({ onOpenEnquiry }: FooterProps) {
   const { phone, callHref, whatsappLink } = useContact();
   const brochurePath = settings?.brochurePath || '/brochure/ESKO-Lifts-Catalogue.pdf';
   const email = settings?.email || 'eskolifts@gmail.com';
-  const instagramHandle = settings?.instagramHandle || 'esko.lifts';
-  const instagramUrl = settings?.instagramUrl || 'https://instagram.com/esko.lifts';
 
   return (
     <footer className="bg-[#0B1F3B] text-white relative overflow-hidden">
@@ -97,21 +96,12 @@ export default function Footer({ onOpenEnquiry }: FooterProps) {
               </span>
               <span>{email}</span>
             </a>
-            <a
-              href={instagramUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2.5 text-sm text-slate-200 hover:text-[#00B4FF] transition-colors"
-            >
-              <span className="w-8 h-8 rounded-lg bg-white/8 flex items-center justify-center">
-                <svg className="w-4 h-4 text-[#00B4FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                </svg>
-              </span>
-              <span>@{instagramHandle}</span>
-            </a>
+          </div>
+          <div className="pt-2">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400 mb-2.5">
+              Follow Our Builds
+            </p>
+            <SocialFollowButtons tone="dark" shape="rect" showArrow />
           </div>
         </div>
 

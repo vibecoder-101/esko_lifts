@@ -4,6 +4,7 @@ import { useEskoStore } from '../context/EskoStoreContext';
 import { capacityLabel, capacityOptions } from '../data/capacity';
 import { useContact } from '../lib/contact';
 import { WhatsAppIcon } from './WhatsApp';
+import { InstagramIcon, YouTubeIcon, useSocialLinks } from './SocialLinks';
 import { VisitingCardStrip } from './VisitingCardSection';
 
 interface EnquiryModalProps {
@@ -15,6 +16,7 @@ interface EnquiryModalProps {
 export default function EnquiryModal({ isOpen, defaultLift = 'Passenger Lifts', onClose }: EnquiryModalProps) {
   const { addEnquiry, settings, lifts, offices } = useEskoStore();
   const { phone, callHref, whatsappLink } = useContact();
+  const { instagramHandle, instagramUrl, youtubeUrl } = useSocialLinks();
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -337,8 +339,35 @@ export default function EnquiryModal({ isOpen, defaultLift = 'Passenger Lifts', 
           </form>
         )}
 
-        <div className="px-6 sm:px-8 pb-6 sm:pb-7">
+        <div className="px-6 sm:px-8 pb-6 sm:pb-7 space-y-4">
           <VisitingCardStrip />
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+              See more completed lifts
+            </span>
+            <div className="flex items-center gap-2">
+              <a
+                href={youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visit ESKO LIFTS on YouTube"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#FF0000]/40 text-xs font-semibold text-[#0B1F3B] transition-colors"
+              >
+                <YouTubeIcon colored className="w-4 h-[11px] shrink-0" />
+                <span>YouTube</span>
+              </a>
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Follow @${instagramHandle} on Instagram`}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#d6249f]/40 text-xs font-semibold text-[#0B1F3B] transition-colors"
+              >
+                <InstagramIcon colored className="w-3.5 h-3.5 shrink-0" />
+                <span>@{instagramHandle}</span>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </div>

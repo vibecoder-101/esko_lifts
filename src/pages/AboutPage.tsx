@@ -10,6 +10,7 @@ import {
 import PageHero from '../components/PageHero';
 import { SectionVideosBand } from '../components/ReviewsAndVideosSections';
 import VisitingCardSection from '../components/VisitingCardSection';
+import { SocialFollowButtons } from '../components/SocialLinks';
 import {
   CurtainImage,
   Eyebrow,
@@ -29,8 +30,6 @@ export default function AboutPage({ onOpenEnquiry }: AboutPageProps) {
   const stats = settings?.stats || [];
   const tagline = settings?.tagline || 'Practical and stylish lifts';
   const email = settings?.email || 'eskolifts@gmail.com';
-  const instagramUrl = settings?.instagramUrl || 'https://instagram.com/esko.lifts';
-  const instagramHandle = settings?.instagramHandle || 'esko.lifts';
 
   return (
     <div className="bg-[#FAFBFD] min-h-screen">
@@ -150,27 +149,15 @@ export default function AboutPage({ onOpenEnquiry }: AboutPageProps) {
               </TextLineReveal>
             </h2>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <a
               href={`mailto:${email}`}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 text-sm font-semibold text-[#0B1F3B] hover:border-[#1E5EFF]"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-xs sm:text-[13px] font-semibold text-[#0B1F3B] hover:border-[#1E5EFF] transition-colors"
             >
               <Mail className="w-4 h-4 text-[#1E5EFF]" />
               <span>{email}</span>
             </a>
-            <a
-              href={instagramUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 text-sm font-semibold text-[#0B1F3B] hover:border-[#1E5EFF]"
-            >
-              <svg className="w-4 h-4 text-[#1E5EFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-              </svg>
-              <span>@{instagramHandle}</span>
-            </a>
+            <SocialFollowButtons tone="light" showArrow />
           </div>
         </div>
 

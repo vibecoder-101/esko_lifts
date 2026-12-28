@@ -45,7 +45,7 @@ function SiteForm({ settings }: { settings: SiteSettings }) {
     e.preventDefault();
     const instagramHandle = draft.instagramHandle.trim().replace(/^@/, '');
     run(
-      () => updateSettings({ ...draft, instagramHandle, instagramUrl: `https://instagram.com/${instagramHandle}` }),
+      () => updateSettings({ ...draft, instagramHandle, instagramUrl: `https://www.instagram.com/${instagramHandle}/` }),
       'Settings saved. The website is updated.'
     );
   };

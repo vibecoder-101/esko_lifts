@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Download, Maximize2, Phone, X } from 'lucide-react';
 import { useContact } from '../lib/contact';
 import { WhatsAppIcon } from './WhatsApp';
+import { InstagramIcon, YouTubeIcon, useSocialLinks } from './SocialLinks';
 import { ARCH_EASE, Eyebrow, Reveal, TextLineReveal } from './MotionPrimitives';
 
 export const VISITING_CARD_SRC = '/images/esko-visiting-card.png';
@@ -149,6 +150,7 @@ export function VisitingCardSection({
   embedded = false,
 }: VisitingCardSectionProps) {
   const { phone, callHref, whatsappLink } = useContact();
+  const { instagramHandle, instagramUrl, youtubeUrl } = useSocialLinks();
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const isDark = variant === 'dark';
@@ -239,7 +241,7 @@ export function VisitingCardSection({
 
         <Reveal delay={0.2}>
           <div
-            className={`pt-5 border-t flex flex-wrap items-center gap-x-6 gap-y-3 ${
+            className={`pt-5 border-t grid grid-cols-2 gap-x-6 gap-y-3 max-w-sm ${
               isDark ? 'border-white/12' : 'border-slate-200/90'
             }`}
           >
@@ -269,6 +271,34 @@ export function VisitingCardSection({
             >
               <WhatsAppIcon className="w-4 h-4 text-[#1FA855]" />
               <span>WhatsApp</span>
+            </a>
+            <a
+              href={youtubeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Visit ESKO LIFTS on YouTube"
+              className={`inline-flex items-center gap-2 text-sm font-semibold transition-colors ${
+                isDark
+                  ? 'text-slate-200 hover:text-[#ff7878]'
+                  : 'text-[#0B1F3B] hover:text-[#CC0000]'
+              }`}
+            >
+              <YouTubeIcon colored className="w-[18px] h-[13px] shrink-0" />
+              <span>YouTube</span>
+            </a>
+            <a
+              href={instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Follow @${instagramHandle} on Instagram`}
+              className={`inline-flex items-center gap-2 text-sm font-semibold transition-colors ${
+                isDark
+                  ? 'text-slate-200 hover:text-[#f472b6]'
+                  : 'text-[#0B1F3B] hover:text-[#d6249f]'
+              }`}
+            >
+              <InstagramIcon colored className="w-4 h-4 shrink-0" />
+              <span>@{instagramHandle}</span>
             </a>
           </div>
           <p
